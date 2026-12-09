@@ -50,10 +50,11 @@ window.SoilChatbot = {
     `;
     document.body.appendChild(wrapper);
 
-    this.appendBotMessage(
+    const welcomeEl = this.appendBotMessage(
       t('chat_welcome'),
       [{ label: t('nav_calc'), href: '/calculator' }]
     );
+    if (welcomeEl) welcomeEl.setAttribute('data-welcome-bubble', 'true');
 
     const panel = document.getElementById('chatbotPanel');
     const toggleBtn = document.getElementById('chatbotToggleBtn');
@@ -97,6 +98,13 @@ window.SoilChatbot = {
     document.getElementById('chatbotInput').placeholder = t('chat_placeholder');
     document.getElementById('chatSendBtn').textContent = t('chat_send');
     document.getElementById('chatFabLabel').textContent = t('chat_fab');
+    const welcomeBubble = document.querySelector('[data-welcome-bubble="true"]');
+    if (welcomeBubble) {
+      const esc = window.SoilApp.esc;
+      welcomeBubble.querySelector('div').innerHTML = this.formatReplyHtml(t('chat_welcome'), esc);
+      const actBtn = welcomeBubble.querySelector('.chat-actions button');
+      if (actBtn) actBtn.textContent = t('nav_calc');
+    }
   },
 
   appendUserMessage(text) {
@@ -106,6 +114,7 @@ window.SoilChatbot = {
     el.textContent = text;
     list.appendChild(el);
     list.scrollTop = list.scrollHeight;
+    return el;
   },
 
   appendBotMessage(text, actions = []) {
@@ -133,6 +142,7 @@ window.SoilChatbot = {
 
     list.appendChild(el);
     list.scrollTop = list.scrollHeight;
+    return el;
   },
 
   async sendMessage(text) {

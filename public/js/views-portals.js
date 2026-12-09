@@ -2,35 +2,36 @@
 
 window.SoilViewsPortals = {
   renderLogin(app, ctx) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     app.innerHTML = `
       <div class="container">
         <div class="card auth-wrap">
-          <h2>Welcome Back 🌱</h2>
-          <p class="muted mb-2">Login to your SoilCare Farmer or Lab Staff account.</p>
+          <h2>${ctx.esc(t('auth_login_title'))}</h2>
+          <p class="muted mb-2">${ctx.esc(t('auth_login_sub'))}</p>
 
           <div class="demo-box">
-            <p><strong>Instant Demo Access:</strong> Explore the full portal with one click.</p>
+            <p><strong>${ctx.esc(t('auth_demo_title'))}</strong> ${ctx.esc(t('auth_demo_sub'))}</p>
             <div class="demo-btns">
-              <button type="button" class="btn btn-primary btn-sm" id="demoFarmerBtn">Demo Farmer (Ramesh)</button>
-              <button type="button" class="btn btn-accent btn-sm" id="demoLabBtn">Demo Lab Staff (Dr. Anitha)</button>
+              <button type="button" class="btn btn-primary btn-sm" id="demoFarmerBtn">${ctx.esc(t('auth_demo_farmer'))}</button>
+              <button type="button" class="btn btn-accent btn-sm" id="demoLabBtn">${ctx.esc(t('auth_demo_lab'))}</button>
             </div>
           </div>
 
           <form id="loginForm">
             <div class="form-group">
-              <label for="loginUsername">Username or Email</label>
+              <label for="loginUsername">${ctx.esc(t('auth_username_email'))}</label>
               <input id="loginUsername" name="username" class="input" required />
             </div>
             <div class="form-group">
-              <label for="loginPassword">Password</label>
+              <label for="loginPassword">${ctx.esc(t('auth_password'))}</label>
               <input id="loginPassword" name="password" type="password" class="input" required />
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;">${ctx.esc(t('btn_login'))}</button>
           </form>
 
           <div class="mt-2" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.86rem;">
-            <a href="/forgot-password" data-link style="color:var(--primary); font-weight:600;">Forgot Password?</a>
-            <span>New farmer? <a href="/register" data-link style="color:var(--primary); font-weight:600;">Register here</a></span>
+            <a href="/forgot-password" data-link style="color:var(--primary); font-weight:600;">${ctx.esc(t('auth_forgot'))}</a>
+            <span>${ctx.esc(t('auth_new_farmer'))} <a href="/register" data-link style="color:var(--primary); font-weight:600;">${ctx.esc(t('auth_reg_here'))}</a></span>
           </div>
         </div>
       </div>
@@ -65,44 +66,45 @@ window.SoilViewsPortals = {
   },
 
   renderRegister(app, ctx) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     app.innerHTML = `
       <div class="container">
         <div class="card auth-wrap" style="max-width:600px;">
-          <h2>Join SoilCare 🌱</h2>
-          <p class="muted mb-2">Create your farmer account to book lab slots, track samples, and join your district community.</p>
+          <h2>${ctx.esc(t('auth_reg_title'))}</h2>
+          <p class="muted mb-2">${ctx.esc(t('auth_reg_sub'))}</p>
 
           <form id="registerForm">
             <div class="form-row-2">
               <div class="form-group">
-                <label for="regFirst">First Name</label>
+                <label for="regFirst">${ctx.esc(t('auth_first_name'))}</label>
                 <input id="regFirst" name="firstName" class="input" required />
               </div>
               <div class="form-group">
-                <label for="regLast">Last Name</label>
+                <label for="regLast">${ctx.esc(t('auth_last_name'))}</label>
                 <input id="regLast" name="lastName" class="input" required />
               </div>
             </div>
             <div class="form-row-2">
               <div class="form-group">
-                <label for="regUser">Username</label>
+                <label for="regUser">${ctx.esc(t('auth_username'))}</label>
                 <input id="regUser" name="username" class="input" required />
               </div>
               <div class="form-group">
-                <label for="regPhone">Phone</label>
+                <label for="regPhone">${ctx.esc(t('auth_phone'))}</label>
                 <input id="regPhone" name="phone" class="input" required />
               </div>
             </div>
             <div class="form-group">
-              <label for="regEmail">Email</label>
+              <label for="regEmail">${ctx.esc(t('auth_email'))}</label>
               <input id="regEmail" name="email" type="email" class="input" required />
             </div>
             <div class="form-row-2">
               <div class="form-group">
-                <label for="regVillage">Village</label>
+                <label for="regVillage">${ctx.esc(t('auth_village'))}</label>
                 <input id="regVillage" name="village" class="input" required />
               </div>
               <div class="form-group">
-                <label for="regDistrict">District</label>
+                <label for="regDistrict">${ctx.esc(t('auth_district'))}</label>
                 <select id="regDistrict" name="district" class="input" required>
                   <option value="Mandya">Mandya</option>
                   <option value="Mysuru">Mysuru</option>
@@ -112,14 +114,14 @@ window.SoilViewsPortals = {
               </div>
             </div>
             <div class="form-group">
-              <label for="regPass">Password (min 6 characters)</label>
+              <label for="regPass">${ctx.esc(t('auth_pass_min'))}</label>
               <input id="regPass" name="password" type="password" minlength="6" class="input" required />
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;">${ctx.esc(t('auth_create_acct'))}</button>
           </form>
 
           <p class="mt-2" style="font-size:0.86rem; text-align:center;">
-            Already registered? <a href="/login" data-link style="color:var(--primary); font-weight:600;">Login here</a>
+            ${ctx.esc(t('auth_already_reg'))} <a href="/login" data-link style="color:var(--primary); font-weight:600;">${ctx.esc(t('auth_login_here'))}</a>
           </p>
         </div>
       </div>
@@ -146,32 +148,33 @@ window.SoilViewsPortals = {
   },
 
   renderForgotPassword(app, ctx) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     app.innerHTML = `
       <div class="container">
         <div class="card auth-wrap">
-          <h2>Reset Password</h2>
-          <p class="muted mb-2">Recover your SoilCare account using a verification code.</p>
+          <h2>${ctx.esc(t('auth_reset_title'))}</h2>
+          <p class="muted mb-2">${ctx.esc(t('auth_reset_sub'))}</p>
 
           <form id="forgotForm">
             <div class="form-group">
-              <label for="forgotId">Username or Email</label>
+              <label for="forgotId">${ctx.esc(t('auth_username_email'))}</label>
               <input id="forgotId" name="identifier" class="input" placeholder="e.g. ramesh_farmer" required />
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">Generate Reset Code</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;">${ctx.esc(t('auth_gen_code'))}</button>
           </form>
 
           <div id="resetStep2" class="hidden mt-3" style="border-top:1px solid var(--border); padding-top:16px;">
             <div id="resetCodeBanner" class="demo-box" style="margin-bottom:12px;"></div>
             <form id="resetConfirmForm">
               <div class="form-group">
-                <label for="resetCodeInput">Verification Code</label>
+                <label for="resetCodeInput">${ctx.esc(t('auth_verif_code'))}</label>
                 <input id="resetCodeInput" name="code" class="input" required />
               </div>
               <div class="form-group">
-                <label for="resetNewPass">New Password (6+ characters)</label>
+                <label for="resetNewPass">${ctx.esc(t('auth_new_pass'))}</label>
                 <input id="resetNewPass" name="newPassword" type="password" minlength="6" class="input" required />
               </div>
-              <button type="submit" class="btn btn-primary" style="width:100%;">Update Password</button>
+              <button type="submit" class="btn btn-primary" style="width:100%;">${ctx.esc(t('auth_update_pass'))}</button>
             </form>
           </div>
         </div>
@@ -220,19 +223,22 @@ window.SoilViewsPortals = {
       return;
     }
 
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
+    const sl = (s) => (window.SoilI18n ? window.SoilI18n.statusLabel(s) : s);
+
     app.innerHTML = `
       <section class="page-hero">
         <div class="container">
-          <h1>Farmer Dashboard — ${ctx.esc(ctx.user.firstName)} ${ctx.esc(ctx.user.lastName)}</h1>
-          <p>📍 ${ctx.esc(ctx.user.village)}, ${ctx.esc(ctx.user.district)} • Book tests, track sample status, and open interactive Soil Health Cards.</p>
+          <h1>${ctx.esc(t('dash_title'))} — ${ctx.esc(ctx.user.firstName)} ${ctx.esc(ctx.user.lastName)}</h1>
+          <p>📍 ${ctx.esc(ctx.user.village)}, ${ctx.esc(ctx.user.district)} • ${ctx.esc(t('dash_sub'))}</p>
         </div>
       </section>
 
       <section class="container">
         <div class="tabs">
-          <button class="tab-btn active" data-tab="bookings">My Bookings &amp; Tracker</button>
-          <button class="tab-btn" data-tab="reports">Digital Soil Reports</button>
-          <button class="tab-btn" data-tab="new-booking">+ Book Soil Test</button>
+          <button class="tab-btn active" data-tab="bookings">${ctx.esc(t('dash_tab_bookings'))}</button>
+          <button class="tab-btn" data-tab="reports">${ctx.esc(t('dash_tab_reports'))}</button>
+          <button class="tab-btn" data-tab="new-booking">${ctx.esc(t('dash_tab_new'))}</button>
         </div>
         <div id="dashTabContent">Loading...</div>
       </section>
@@ -277,8 +283,8 @@ window.SoilViewsPortals = {
                 </div>
               </div>
               <div style="display:flex; gap:8px; align-items:center;">
-                <span class="badge ${b.status === 'Report Ready' ? 'badge-optimal' : 'badge-moderate'}">${ctx.esc(b.status)}</span>
-                ${b.report_id ? `<button class="btn btn-primary btn-sm open-report-btn" data-booking-id="${b.id}">View Soil Card</button>` : ''}
+                <span class="badge ${b.status === 'Report Ready' ? 'badge-optimal' : 'badge-moderate'}">${ctx.esc(sl(b.status))}</span>
+                ${b.report_id ? `<button class="btn btn-primary btn-sm open-report-btn" data-booking-id="${b.id}">${ctx.esc(t('dash_view_card'))}</button>` : ''}
               </div>
             </div>
             ${window.SoilViewsPublic.renderTrackingSummary({
@@ -317,8 +323,8 @@ window.SoilViewsPortals = {
             </div>
             <p class="mt-2" style="font-size:0.88rem;">${ctx.esc(rep.labRemarks)}</p>
             <div class="mt-2" style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="muted" style="font-size:0.8rem;">Crop: ${ctx.esc(rep.analysis.cropName)}</span>
-              <button class="btn btn-primary btn-sm view-rep-btn" data-rep-id="${rep.id}">Open Interactive Report &amp; Print PDF</button>
+              <span class="muted" style="font-size:0.8rem;">${ctx.esc(t('comm_crop'))}: ${ctx.esc(rep.analysis.cropName)}</span>
+              <button class="btn btn-primary btn-sm view-rep-btn" data-rep-id="${rep.id}">${ctx.esc(t('dash_open_pdf'))}</button>
             </div>
           </div>
         `).join('')}</div>`;
@@ -337,16 +343,16 @@ window.SoilViewsPortals = {
 
         container.innerHTML = `
           <form class="card" id="bookSlotForm" style="max-width:700px;">
-            <h3>Book a Soil Testing Appointment</h3>
+            <h3>${ctx.esc(t('dash_book_title'))}</h3>
             <div class="form-row-2 mt-2">
               <div class="form-group">
-                <label for="bookLab">Select Laboratory</label>
+                <label for="bookLab">${ctx.esc(t('dash_select_lab'))}</label>
                 <select id="bookLab" name="labId" class="input" required>
                   ${labsData.map((l) => `<option value="${l.id}" ${String(l.id) === String(preLab) ? 'selected' : ''}>${ctx.esc(l.name)} (${ctx.esc(l.district)})</option>`).join('')}
                 </select>
               </div>
               <div class="form-group">
-                <label for="bookPkg">Test Package</label>
+                <label for="bookPkg">${ctx.esc(t('dash_package'))}</label>
                 <select id="bookPkg" name="packageName" class="input" required>
                   <option value="Basic NPK & pH" ${prePkg === 'Basic NPK & pH' ? 'selected' : ''}>Basic NPK &amp; pH (₹150)</option>
                   <option value="Comprehensive Micronutrient" ${prePkg === 'Comprehensive Micronutrient' ? 'selected' : ''}>Comprehensive Micronutrient (₹350)</option>
@@ -357,36 +363,36 @@ window.SoilViewsPortals = {
 
             <div class="form-row-3">
               <div class="form-group">
-                <label for="bookCrop">Planned Crop</label>
+                <label for="bookCrop">${ctx.esc(t('dash_planned_crop'))}</label>
                 <select id="bookCrop" name="cropPlanned" class="input">
                   ${cropsData.map((c) => `<option value="${ctx.esc(c.key)}">${ctx.esc(c.name)}</option>`).join('')}
                 </select>
               </div>
               <div class="form-group">
-                <label for="bookArea">Farm Area</label>
+                <label for="bookArea">${ctx.esc(t('calc_area'))}</label>
                 <input id="bookArea" name="farmArea" type="number" step="0.1" min="0.1" value="1.5" class="input" required />
               </div>
               <div class="form-group">
-                <label for="bookUnit">Unit</label>
+                <label for="bookUnit">${ctx.esc(t('calc_unit'))}</label>
                 <select id="bookUnit" name="areaUnit" class="input">
-                  <option value="acre">Acres</option>
-                  <option value="hectare">Hectares</option>
+                  <option value="acre">${ctx.esc(t('calc_acre'))}</option>
+                  <option value="hectare">${ctx.esc(t('calc_hectare'))}</option>
                 </select>
               </div>
             </div>
 
             <div class="form-group">
-              <label for="bookLoc">Field / Survey Location</label>
+              <label for="bookLoc">${ctx.esc(t('dash_field_loc'))}</label>
               <input id="bookLoc" name="sampleLocation" class="input" placeholder="e.g. South Plot - Survey #34" required />
             </div>
 
             <div class="form-row-2">
               <div class="form-group">
-                <label for="bookDate">Preferred Date</label>
+                <label for="bookDate">${ctx.esc(t('dash_pref_date'))}</label>
                 <input id="bookDate" name="slotDate" type="date" value="${todayPlus2}" class="input" required />
               </div>
               <div class="form-group">
-                <label for="bookTime">Time Slot</label>
+                <label for="bookTime">${ctx.esc(t('dash_time_slot'))}</label>
                 <select id="bookTime" name="slotTime" class="input">
                   <option>09:30 AM</option>
                   <option>11:00 AM</option>
@@ -397,11 +403,11 @@ window.SoilViewsPortals = {
             </div>
 
             <div class="form-group">
-              <label for="bookNotes">Field Observations (Optional)</label>
-              <textarea id="bookNotes" name="notes" rows="2" class="input" placeholder="e.g. Yellowing leaves or drainage concern"></textarea>
+              <label for="bookNotes">${ctx.esc(t('dash_notes'))}</label>
+              <textarea id="bookNotes" name="notes" rows="2" class="input"></textarea>
             </div>
 
-            <button type="submit" class="btn btn-primary">Confirm Appointment</button>
+            <button type="submit" class="btn btn-primary">${ctx.esc(t('dash_confirm'))}</button>
           </form>
         `;
 
@@ -442,15 +448,18 @@ window.SoilViewsPortals = {
       return;
     }
 
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
+    const sl = (s) => (window.SoilI18n ? window.SoilI18n.statusLabel(s) : s);
+
     app.innerHTML = `
       <section class="page-hero">
         <div class="container">
-          <h1>Laboratory Operations Portal — ${ctx.esc(ctx.user.firstName)} ${ctx.esc(ctx.user.lastName)}</h1>
-          <p>Update incoming soil sample statuses and publish interactive Soil Health Cards directly to farmer accounts.</p>
+          <h1>${ctx.esc(t('lab_portal_title'))} — ${ctx.esc(ctx.user.firstName)} ${ctx.esc(ctx.user.lastName)}</h1>
+          <p>${ctx.esc(t('lab_portal_sub'))}</p>
         </div>
       </section>
       <section class="container">
-        <div id="labQueueContainer" class="card">Loading laboratory queue...</div>
+        <div id="labQueueContainer" class="card">Loading...</div>
       </section>
     `;
 
@@ -467,12 +476,12 @@ window.SoilViewsPortals = {
             <table>
               <thead>
                 <tr>
-                  <th>Tracking ID</th>
-                  <th>Farmer &amp; Village</th>
-                  <th>Package / Crop</th>
-                  <th>Slot</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th>${ctx.esc(t('lab_col_tracking'))}</th>
+                  <th>${ctx.esc(t('lab_col_farmer'))}</th>
+                  <th>${ctx.esc(t('lab_col_pkg'))}</th>
+                  <th>${ctx.esc(t('lab_col_slot'))}</th>
+                  <th>${ctx.esc(t('lab_col_status'))}</th>
+                  <th>${ctx.esc(t('lab_col_actions'))}</th>
                 </tr>
               </thead>
               <tbody>
@@ -480,18 +489,18 @@ window.SoilViewsPortals = {
                   <tr>
                     <td><strong>${ctx.esc(b.tracking_code)}</strong></td>
                     <td>${ctx.esc(b.farmer_name)}<div class="muted" style="font-size:0.78rem;">${ctx.esc(b.farmer_village)}, ${ctx.esc(b.farmer_district)}</div></td>
-                    <td>${ctx.esc(b.package_name)}<div class="muted" style="font-size:0.78rem;">Crop: ${ctx.esc(b.crop_planned)} (${b.farm_area} ${ctx.esc(b.area_unit)})</div></td>
+                    <td>${ctx.esc(b.package_name)}<div class="muted" style="font-size:0.78rem;">${ctx.esc(t('comm_crop'))}: ${ctx.esc(b.crop_planned)} (${b.farm_area} ${ctx.esc(b.area_unit)})</div></td>
                     <td>${ctx.esc(b.slot_date)}<div class="muted" style="font-size:0.78rem;">${ctx.esc(b.slot_time)}</div></td>
                     <td>
                       <select class="input lab-status-select" data-booking-id="${b.id}" style="min-width:165px; padding:6px;">
                         ${['Booked', 'Sample Received', 'Testing in Progress', 'Report Ready'].map((st) => `
-                          <option value="${st}" ${b.status === st ? 'selected' : ''}>${st}</option>
+                          <option value="${st}" ${b.status === st ? 'selected' : ''}>${ctx.esc(sl(st))}</option>
                         `).join('')}
                       </select>
                     </td>
                     <td>
                       <button class="btn btn-primary btn-sm publish-report-btn" data-booking-id="${b.id}" data-code="${ctx.esc(b.tracking_code)}">
-                        ${b.report_id ? 'Update Report' : 'Enter &amp; Publish'}
+                        ${ctx.esc(b.report_id ? t('lab_btn_update') : t('lab_btn_enter'))}
                       </button>
                     </td>
                   </tr>
@@ -574,24 +583,25 @@ window.SoilViewsPortals = {
   },
 
   renderReportModalHtml(rep, esc) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     return `
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px;">
         <div>
           <span class="eyebrow" style="margin-bottom:6px;">SOILCARE DIGITAL SOIL HEALTH CARD</span>
           <h2>${esc(rep.trackingCode)} — ${esc(rep.labName)}</h2>
           <p class="muted" style="font-size:0.84rem;">
-            Farmer: <strong>${esc(rep.farmerName)}</strong> (${esc(rep.village)}, ${esc(rep.district)}) • Plot: ${esc(rep.sampleLocation)}
+            <strong>${esc(rep.farmerName)}</strong> (${esc(rep.village)}, ${esc(rep.district)}) • ${esc(rep.sampleLocation)}
           </p>
-          <p class="muted" style="font-size:0.82rem;">Tested by: ${esc(rep.testedBy)}</p>
+          <p class="muted" style="font-size:0.82rem;">${esc(t('modal_tested_by'))} ${esc(rep.testedBy)}</p>
         </div>
         <div class="no-print" style="display:flex; gap:8px;">
-          <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
-          <button class="btn btn-soft btn-sm" onclick="window.SoilApp.closeModal()">Close</button>
+          <button class="btn btn-primary btn-sm" onclick="window.print()">${esc(t('modal_print_pdf'))}</button>
+          <button class="btn btn-soft btn-sm" onclick="window.SoilApp.closeModal()">${esc(t('modal_close'))}</button>
         </div>
       </div>
 
       <div class="card mb-2" style="background:var(--surface-soft); padding:12px 16px;">
-        <strong>Lab Remarks:</strong> ${esc(rep.labRemarks)}
+        <strong>${esc(t('modal_remarks'))}</strong> ${esc(rep.labRemarks)}
       </div>
 
       ${window.SoilViewsPublic.renderAnalysisHtml(rep.analysis, esc)}

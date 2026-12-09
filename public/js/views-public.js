@@ -152,21 +152,23 @@ window.SoilViewsPublic = {
   },
 
   renderTrackingSummary(tracking) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
+    const sl = (s) => (window.SoilI18n ? window.SoilI18n.statusLabel(s) : s);
     const steps = ['Booked', 'Sample Received', 'Testing in Progress', 'Report Ready'];
     const currentIdx = steps.indexOf(tracking.status);
     return `
       <div class="card mt-1" style="padding:14px; background:var(--surface-soft);">
         <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
           <strong>${window.SoilApp.esc(tracking.tracking_code)} — ${window.SoilApp.esc(tracking.lab_name)}</strong>
-          <span class="badge badge-optimal">${window.SoilApp.esc(tracking.status)}</span>
+          <span class="badge badge-optimal">${window.SoilApp.esc(sl(tracking.status))}</span>
         </div>
         <div class="muted" style="font-size:0.82rem; margin-top:4px;">
-          Package: ${window.SoilApp.esc(tracking.package_name)} • Slot: ${window.SoilApp.esc(tracking.slot_date)} (${window.SoilApp.esc(tracking.slot_time)})
+          ${window.SoilApp.esc(t('track_pkg'))} ${window.SoilApp.esc(tracking.package_name)} • ${window.SoilApp.esc(t('track_slot'))} ${window.SoilApp.esc(tracking.slot_date)} (${window.SoilApp.esc(tracking.slot_time)})
         </div>
         <div class="timeline">
           ${steps.map((s, idx) => {
             const cls = idx < currentIdx ? 'done' : idx === currentIdx ? 'current' : '';
-            return `<div class="timeline-step ${cls}">${idx + 1}. ${s}</div>`;
+            return `<div class="timeline-step ${cls}">${idx + 1}. ${window.SoilApp.esc(sl(s))}</div>`;
           }).join('')}
         </div>
       </div>
@@ -185,33 +187,33 @@ window.SoilViewsPublic = {
       <section class="container">
         <div class="toolbar">
           <div class="toolbar-filters">
-            <input id="labSearchInput" class="input" type="search" placeholder="Search lab, district, or city..." />
+            <input id="labSearchInput" class="input" type="search" placeholder="${ctx.esc(t('labs_search_ph'))}" />
             <select id="labStateFilter" class="input" aria-label="Filter labs by state">
-              <option value="All">All States (India)</option>
+              <option value="All">${ctx.esc(t('labs_all_states'))}</option>
             </select>
             <select id="labDistrictFilter" class="input" aria-label="Filter labs by district">
-              <option value="All">All Districts</option>
+              <option value="All">${ctx.esc(t('labs_all_districts'))}</option>
             </select>
             <button type="button" id="findNearestLabBtn" class="btn btn-outline btn-sm">${ctx.esc(t('map_find_nearest'))}</button>
           </div>
-          <a href="/guide" class="btn btn-soft btn-sm" data-link>How to Collect Sample →</a>
+          <a href="/guide" class="btn btn-soft btn-sm" data-link>${ctx.esc(t('labs_how_collect'))}</a>
         </div>
 
         <div class="card map-card">
           <div class="map-header">
             <h3 style="font-size:1.05rem;">🗺️ ${ctx.esc(t('map_title'))}</h3>
-            <span id="nearestStatusBadge" class="badge badge-tag">Loading labs...</span>
+            <span id="nearestStatusBadge" class="badge badge-tag">${ctx.esc(t('labs_loading'))}</span>
           </div>
           <div id="labsMap" aria-label="Interactive soil laboratories map"></div>
           <div class="map-legend">
-            <span>🟢 Healthy District Avg (80+)</span>
-            <span>🟡 Moderate District Avg (60–79)</span>
-            <span>📍 Click any pin for directions &amp; booking</span>
+            <span>${ctx.esc(t('labs_legend_healthy'))}</span>
+            <span>${ctx.esc(t('labs_legend_mod'))}</span>
+            <span>${ctx.esc(t('labs_legend_pin'))}</span>
           </div>
         </div>
 
         <div id="labsGrid" class="grid-2">
-          <div class="card">Loading laboratories...</div>
+          <div class="card">${ctx.esc(t('labs_loading'))}</div>
         </div>
       </section>
     `;
@@ -231,7 +233,7 @@ window.SoilViewsPublic = {
 
       const populateDistricts = (districts) => {
         const prev = select.value;
-        select.innerHTML = '<option value="All">All Districts</option>';
+        select.innerHTML = `<option value="All">${ctx.esc(t('labs_all_districts'))}</option>`;
         districts.forEach((d) => {
           const opt = document.createElement('option');
           opt.value = d;
@@ -301,7 +303,7 @@ window.SoilViewsPublic = {
 
           const distLine = typeof lab.distanceKm === 'number' ? `<br><strong>${lab.distanceKm} ${ctx.esc(t('map_away'))}</strong>` : '';
           const insightLine = insight
-            ? `<br>District Avg: <strong>${insight.avgScore}/100</strong> (pH ${insight.avgPh})`
+            ? `<br>${ctx.esc(t('map_district_avg'))} <strong>${insight.avgScore}/100</strong> (pH ${insight.avgPh})`
             : '';
 
           marker.bindPopup(`
@@ -309,7 +311,7 @@ window.SoilViewsPublic = {
               <strong>${ctx.esc(lab.name)}</strong><br>
               <span>${ctx.esc(lab.address)}</span>${distLine}${insightLine}
               <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm popup-book-btn" data-lab-id="${lab.id}">Book</button>
+                <button type="button" class="btn btn-primary btn-sm popup-book-btn" data-lab-id="${lab.id}">${ctx.esc(t('labs_book'))}</button>
                 <a class="btn btn-soft btn-sm" target="_blank" rel="noopener noreferrer"
                    href="https://www.google.com/maps/dir/?api=1&destination=${lab.lat},${lab.lng}">${ctx.esc(t('map_directions'))}</a>
               </div>
@@ -353,13 +355,13 @@ window.SoilViewsPublic = {
         const badge = document.getElementById('nearestStatusBadge');
         if (badge) {
           badge.textContent = userCoords
-            ? `${list.length} Labs (Sorted Nearest)`
-            : `${list.length} Labs Mapped`;
+            ? `${list.length} ${t('labs_sorted_nearest')}`
+            : `${list.length} ${t('labs_mapped')}`;
         }
 
         const grid = document.getElementById('labsGrid');
         if (!list.length) {
-          grid.innerHTML = '<div class="card">No laboratories found for the selected filter.</div>';
+          grid.innerHTML = `<div class="card">${ctx.esc(t('labs_none'))}</div>`;
           return;
         }
         grid.innerHTML = list.map((lab) => {
@@ -371,14 +373,14 @@ window.SoilViewsPublic = {
                 <h3>${ctx.esc(lab.name)}</h3>
                 <div class="muted" style="font-size:0.86rem;">📍 ${ctx.esc(lab.address)} (${ctx.esc(lab.district)}, ${ctx.esc(lab.state)})</div>
               </div>
-              <span class="badge badge-optimal">${lab.turnaroundDays}d Turnaround</span>
+              <span class="badge badge-optimal">${lab.turnaroundDays}${ctx.esc(t('labs_turnaround'))}</span>
             </div>
             <div class="mt-1" style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.82rem;">
               <span class="badge badge-tag">🏅 ${ctx.esc(lab.accreditation)}</span>
               <span class="badge badge-tag">📞 ${ctx.esc(lab.phone)}</span>
-              <span class="badge badge-tag">🗓️ ${lab.dailySlots} slots/day</span>
+              <span class="badge badge-tag">🗓️ ${lab.dailySlots} ${ctx.esc(t('labs_slots_day'))}</span>
               ${typeof lab.distanceKm === 'number' ? `<span class="badge badge-optimal">📏 ${lab.distanceKm} ${ctx.esc(t('map_away'))}</span>` : ''}
-              ${insight ? `<span class="badge badge-tag">🌱 Soil Score ${insight.avgScore}/100</span>` : ''}
+              ${insight ? `<span class="badge badge-tag">🌱 ${ctx.esc(t('labs_soil_score'))} ${insight.avgScore}/100</span>` : ''}
             </div>
 
             ${typeof lab.lat === 'number' ? `
@@ -391,17 +393,17 @@ window.SoilViewsPublic = {
             ` : ''}
 
             <div class="mt-2">
-              <strong style="font-size:0.88rem;">Available Test Packages:</strong>
+              <strong style="font-size:0.88rem;">${ctx.esc(t('labs_packages_title'))}</strong>
               <div style="display:grid; gap:8px; margin-top:8px;">
                 ${lab.packages.map((pkg) => `
                   <div style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--surface-soft);">
                     <div>
-                      <div style="font-weight:600; font-size:0.88rem;">${ctx.esc(pkg.name)}</div>
-                      <div class="muted" style="font-size:0.78rem;">Includes: ${ctx.esc(pkg.includes.join(', '))}</div>
+                      <div style="font-weight:600; font-size:0.88rem;">${ctx.esc(window.SoilI18n ? window.SoilI18n.tr('pkg', pkg.name, pkg.name) : pkg.name)}</div>
+                      <div class="muted" style="font-size:0.78rem;">${ctx.esc(t('labs_includes'))} ${ctx.esc(pkg.includes.join(', '))}</div>
                     </div>
                     <div style="text-align:right;">
                       <div style="font-weight:700; color:var(--primary);">₹${pkg.price}</div>
-                      <button class="btn btn-primary btn-sm mt-1 book-lab-btn" data-lab-id="${lab.id}" data-pkg="${ctx.esc(pkg.name)}">Book</button>
+                      <button class="btn btn-primary btn-sm mt-1 book-lab-btn" data-lab-id="${lab.id}" data-pkg="${ctx.esc(pkg.name)}">${ctx.esc(t('labs_book'))}</button>
                     </div>
                   </div>
                 `).join('')}
@@ -498,80 +500,80 @@ window.SoilViewsPublic = {
         <div class="grid-2" style="align-items:start;">
           <form class="card" id="calcForm">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-              <h3>Enter Soil Test Readings</h3>
-              <button type="button" class="btn btn-soft btn-sm" id="loadAcidicPresetBtn">Try Acidic Sample</button>
+              <h3>${ctx.esc(t('calc_enter_title'))}</h3>
+              <button type="button" class="btn btn-soft btn-sm" id="loadAcidicPresetBtn">${ctx.esc(t('calc_preset_acid'))}</button>
             </div>
 
             <div class="form-row-3">
               <div class="form-group">
-                <label for="calcCrop">Target Crop</label>
+                <label for="calcCrop">${ctx.esc(t('calc_crop'))}</label>
                 <select id="calcCrop" name="crop">
-                  ${crops.map((c) => `<option value="${ctx.esc(c.key)}">${ctx.esc(c.name)}</option>`).join('')}
+                  ${crops.map((c) => `<option value="${ctx.esc(c.key)}">${ctx.esc(window.SoilI18n ? window.SoilI18n.tr('crop', c.key, c.name) : c.name)}</option>`).join('')}
                 </select>
               </div>
               <div class="form-group">
-                <label for="calcArea">Farm Area</label>
+                <label for="calcArea">${ctx.esc(t('calc_area'))}</label>
                 <input id="calcArea" name="area" type="number" step="0.1" min="0.1" value="2" class="input" />
               </div>
               <div class="form-group">
-                <label for="calcUnit">Unit</label>
+                <label for="calcUnit">${ctx.esc(t('calc_unit'))}</label>
                 <select id="calcUnit" name="areaUnit">
-                  <option value="acre">Acres</option>
-                  <option value="hectare">Hectares</option>
+                  <option value="acre">${ctx.esc(t('calc_acre'))}</option>
+                  <option value="hectare">${ctx.esc(t('calc_hectare'))}</option>
                 </select>
               </div>
             </div>
 
             <div class="form-row-3">
               <div class="form-group">
-                <label for="calcPh">Soil pH (6.5–7.5)</label>
+                <label for="calcPh">${ctx.esc(t('calc_ph'))}</label>
                 <input id="calcPh" name="ph" type="number" step="0.1" value="6.4" class="input" required />
               </div>
               <div class="form-group">
-                <label for="calcEc">EC Salinity (dS/m)</label>
+                <label for="calcEc">${ctx.esc(t('calc_ec'))}</label>
                 <input id="calcEc" name="ec" type="number" step="0.01" value="0.45" class="input" required />
               </div>
               <div class="form-group">
-                <label for="calcOc">Organic Carbon (%)</label>
+                <label for="calcOc">${ctx.esc(t('calc_oc'))}</label>
                 <input id="calcOc" name="oc" type="number" step="0.01" value="0.48" class="input" required />
               </div>
             </div>
 
             <div class="form-row-3">
               <div class="form-group">
-                <label for="calcN">Nitrogen N (kg/ha)</label>
+                <label for="calcN">${ctx.esc(t('calc_n'))}</label>
                 <input id="calcN" name="nitrogen" type="number" step="1" value="230" class="input" required />
               </div>
               <div class="form-group">
-                <label for="calcP">Phosphorus P (kg/ha)</label>
+                <label for="calcP">${ctx.esc(t('calc_p'))}</label>
                 <input id="calcP" name="phosphorus" type="number" step="0.5" value="14" class="input" required />
               </div>
               <div class="form-group">
-                <label for="calcK">Potassium K (kg/ha)</label>
+                <label for="calcK">${ctx.esc(t('calc_k'))}</label>
                 <input id="calcK" name="potassium" type="number" step="1" value="175" class="input" required />
               </div>
             </div>
 
             <div class="form-row-3">
               <div class="form-group">
-                <label for="calcZn">Zinc Zn (ppm)</label>
+                <label for="calcZn">${ctx.esc(t('calc_zn'))}</label>
                 <input id="calcZn" name="zinc" type="number" step="0.01" value="0.52" class="input" />
               </div>
               <div class="form-group">
-                <label for="calcB">Boron B (ppm)</label>
+                <label for="calcB">${ctx.esc(t('calc_b'))}</label>
                 <input id="calcB" name="boron" type="number" step="0.01" value="0.65" class="input" />
               </div>
               <div class="form-group">
-                <label for="calcS">Sulphur S (ppm)</label>
+                <label for="calcS">${ctx.esc(t('calc_s'))}</label>
                 <input id="calcS" name="sulphur" type="number" step="0.1" value="12" class="input" />
               </div>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width:100%;">Analyze Soil &amp; Calculate Dosage</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;">${ctx.esc(t('calc_submit'))}</button>
           </form>
 
           <div id="calcOutput" class="card">
-            <p class="muted">Calculating recommendation...</p>
+            <p class="muted">${ctx.esc(t('calc_calculating'))}</p>
           </div>
         </div>
       </section>
@@ -608,6 +610,9 @@ window.SoilViewsPublic = {
   },
 
   renderAnalysisHtml(result, esc) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
+    const tr = (g, k, fb) => (window.SoilI18n ? window.SoilI18n.tr(g, k, fb) : fb);
+    const areaUnitText = result.areaUnit === 'hectare' ? t('calc_hectare') : t('calc_acre');
     return `
       <div class="score-banner">
         <div class="score-circle">
@@ -615,35 +620,35 @@ window.SoilViewsPublic = {
           <small>/ 100</small>
         </div>
         <div>
-          <h3>Soil Health: ${esc(result.healthGrade)}</h3>
+          <h3>${esc(t('calc_health'))} ${esc(tr('grade', result.healthGrade, result.healthGrade))}</h3>
           <p class="muted" style="font-size:0.86rem;">
-            Recommendation for <strong>${esc(result.cropName)}</strong> (${result.area} ${esc(result.areaUnit)})
+            ${esc(t('calc_rec_for'))} <strong>${esc(tr('crop', result.cropKey, result.cropName))}</strong> (${result.area} ${esc(areaUnitText)})
           </p>
         </div>
       </div>
 
-      <h4 class="mb-2">Recommended Fertilizer Plan</h4>
+      <h4 class="mb-2">${esc(t('calc_fert_plan'))}</h4>
       <div class="grid-4" style="gap:10px; margin-bottom:18px;">
         <div class="card" style="padding:12px; background:var(--surface-soft); text-align:center;">
-          <div class="muted" style="font-size:0.78rem;">Urea (46% N)</div>
+          <div class="muted" style="font-size:0.78rem;">${esc(t('calc_urea'))}</div>
           <strong style="font-size:1.15rem; color:var(--primary);">${result.fertilizers.ureaKg} kg</strong>
         </div>
         <div class="card" style="padding:12px; background:var(--surface-soft); text-align:center;">
-          <div class="muted" style="font-size:0.78rem;">DAP (18-46-0)</div>
+          <div class="muted" style="font-size:0.78rem;">${esc(t('calc_dap'))}</div>
           <strong style="font-size:1.15rem; color:var(--primary);">${result.fertilizers.dapKg} kg</strong>
         </div>
         <div class="card" style="padding:12px; background:var(--surface-soft); text-align:center;">
-          <div class="muted" style="font-size:0.78rem;">MOP (60% K)</div>
+          <div class="muted" style="font-size:0.78rem;">${esc(t('calc_mop'))}</div>
           <strong style="font-size:1.15rem; color:var(--primary);">${result.fertilizers.mopKg} kg</strong>
         </div>
         <div class="card" style="padding:12px; background:var(--surface-soft); text-align:center;">
-          <div class="muted" style="font-size:0.78rem;">FYM / Compost</div>
+          <div class="muted" style="font-size:0.78rem;">${esc(t('calc_fym'))}</div>
           <strong style="font-size:1.15rem; color:var(--primary);">${result.fertilizers.compostTons} t</strong>
         </div>
       </div>
 
       ${result.amendments.length ? `
-        <h4>Soil Corrections &amp; Micronutrients</h4>
+        <h4>${esc(t('calc_corrections'))}</h4>
         <div style="display:grid; gap:8px; margin:10px 0 18px;">
           ${result.amendments.map((a) => `
             <div style="border-left:4px solid var(--accent); background:var(--accent-soft); padding:10px 12px; border-radius:0 10px 10px 0;">
@@ -654,28 +659,28 @@ window.SoilViewsPublic = {
         </div>
       ` : ''}
 
-      <h4>Parameter Breakdown</h4>
+      <h4>${esc(t('calc_breakdown'))}</h4>
       <div class="mt-1">
         ${result.parameters.map((p) => `
           <div class="param-row">
             <div class="param-head">
-              <strong>${esc(p.label)}</strong>
-              <span><strong>${p.value} ${esc(p.unit)}</strong> <span class="badge badge-${p.badge}">${esc(p.status)}</span></span>
+              <strong>${esc(tr('param', p.key, p.label))}</strong>
+              <span><strong>${p.value} ${esc(p.unit)}</strong> <span class="badge badge-${p.badge}">${esc(tr('status', p.status, p.status))}</span></span>
             </div>
             <div class="gauge-track">
               <div class="gauge-fill gauge-${p.badge}" style="width:${Math.max(8, p.percent)}%;"></div>
             </div>
             <div class="param-meta">
               <span>${esc(p.description)}</span>
-              <span>Ideal: ${p.optimalMin}–${p.optimalMax} ${esc(p.unit)}</span>
+              <span>${esc(t('calc_ideal'))} ${p.optimalMin}–${p.optimalMax} ${esc(p.unit)}</span>
             </div>
           </div>
         `).join('')}
       </div>
 
-      <h4 class="mt-2">Application Notes</h4>
+      <h4 class="mt-2">${esc(t('calc_notes'))}</h4>
       <ul style="padding-left:18px; margin-top:6px; font-size:0.86rem; color:var(--muted);">
-        ${result.tips.map((t) => `<li>${esc(t)}</li>`).join('')}
+        ${result.tips.map((tip) => `<li>${esc(tip)}</li>`).join('')}
       </ul>
     `;
   },
@@ -691,45 +696,45 @@ window.SoilViewsPublic = {
       </section>
       <section class="container">
         <div class="card mb-2">
-          <h3>Track a Soil Sample</h3>
+          <h3>${ctx.esc(t('guide_track_title'))}</h3>
           <form id="guideTrackForm" class="quick-track-form" style="max-width:480px;">
-            <input id="guideTrackInput" class="input" type="text" placeholder="Enter Tracking ID (e.g. SC-2026-1041)" value="SC-2026-1042" />
-            <button type="submit" class="btn btn-primary">Check Status</button>
+            <input id="guideTrackInput" class="input" type="text" placeholder="${ctx.esc(t('track_placeholder'))}" value="SC-2026-1042" />
+            <button type="submit" class="btn btn-primary">${ctx.esc(t('guide_check_status'))}</button>
           </form>
           <div id="guideTrackResult" class="mt-2"></div>
         </div>
 
-        <h2 class="mt-3 mb-2">5-Step Composite Soil Sampling Guide</h2>
+        <h2 class="mt-3 mb-2">${ctx.esc(t('guide_steps_title'))}</h2>
         <div class="grid-3">
           <div class="card">
             <div class="step-num">01</div>
-            <h4>Pick 8–10 Zigzag Spots</h4>
-            <p class="muted" style="font-size:0.88rem;">Avoid field bunds, manure heaps, water channels, and tree shade. Walk in a zigzag pattern across uniform soil.</p>
+            <h4>${ctx.esc(t('guide_s1_t'))}</h4>
+            <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('guide_s1_d'))}</p>
           </div>
           <div class="card">
             <div class="step-num">02</div>
-            <h4>Dig at Crop Root Depth</h4>
-            <p class="muted" style="font-size:0.88rem;">Use a clean spade/auger to cut a 15 cm V-shaped slice for field crops &amp; vegetables (30 cm for orchard trees).</p>
+            <h4>${ctx.esc(t('guide_s2_t'))}</h4>
+            <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('guide_s2_d'))}</p>
           </div>
           <div class="card">
             <div class="step-num">03</div>
-            <h4>Mix &amp; Quarter Down to 500 g</h4>
-            <p class="muted" style="font-size:0.88rem;">Combine sub-samples in a clean plastic bucket, remove stones/roots, and quarter down to ~500 g.</p>
+            <h4>${ctx.esc(t('guide_s3_t'))}</h4>
+            <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('guide_s3_d'))}</p>
           </div>
           <div class="card">
             <div class="step-num">04</div>
-            <h4>Shade-Dry (Never Oven Dry)</h4>
-            <p class="muted" style="font-size:0.88rem;">Spread wet soil on a clean sheet in shade for 24 hours. Direct heat or sunlight distorts nitrogen &amp; microbial values.</p>
+            <h4>${ctx.esc(t('guide_s4_t'))}</h4>
+            <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('guide_s4_d'))}</p>
           </div>
           <div class="card">
             <div class="step-num">05</div>
-            <h4>Label with Your Tracking ID</h4>
-            <p class="muted" style="font-size:0.88rem;">Pack in a clean cloth/zip bag with Farmer Name, Survey #, Crop, and your SoilCare Tracking ID (e.g. SC-2026-XXXX).</p>
+            <h4>${ctx.esc(t('guide_s5_t'))}</h4>
+            <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('guide_s5_d'))}</p>
           </div>
           <div class="card" style="background:var(--primary-light); border-color:#b7dec3;">
-            <h4>Ready to Test?</h4>
-            <p class="muted" style="font-size:0.88rem;">Reserve a slot at your nearest district lab and skip waiting lines.</p>
-            <a href="/labs" class="btn btn-primary btn-sm mt-2" data-link>Choose a Lab →</a>
+            <h4>${ctx.esc(t('guide_ready_t'))}</h4>
+            <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('guide_ready_d'))}</p>
+            <a href="/labs" class="btn btn-primary btn-sm mt-2" data-link>${ctx.esc(t('guide_ready_cta'))}</a>
           </div>
         </div>
       </section>
