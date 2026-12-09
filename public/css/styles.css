@@ -65,7 +65,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
   min-height: 70px;
 }
 
@@ -82,13 +82,13 @@ a {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
 }
 
 .nav-links a {
-  padding: 8px 12px;
+  padding: 7px 9px;
   border-radius: 8px;
-  font-size: 0.92rem;
+  font-size: 0.87rem;
   font-weight: 500;
   color: var(--muted);
   transition: 0.18s ease;
@@ -852,7 +852,7 @@ th {
 .mb-2 { margin-bottom: 16px; }
 
 /* Responsive */
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .hero-grid,
   .grid-3,
   .grid-4,
