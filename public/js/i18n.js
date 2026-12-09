@@ -98,7 +98,11 @@ window.SoilI18n = {
       chat_chip_track: 'Track SC-2026-1042',
       chat_chip_labs: 'Mandya labs',
       chat_chip_guide: 'Sampling steps',
-      chat_welcome: 'Hi! I am the **SoilCare AI Assistant** 🌱. Ask me about your soil pH/NPK readings, fertilizer dosages, district labs, sampling steps, or sample tracking IDs.'
+      chat_welcome: 'Hi! I am the **SoilCare AI Assistant** 🌱. Ask me about your soil pH/NPK readings, fertilizer dosages, district labs, sampling steps, or sample tracking IDs.',
+      map_title: 'Interactive Soil Labs & District Health Map',
+      map_find_nearest: '📍 Find Nearest Lab',
+      map_directions: 'Directions',
+      map_away: 'km away'
     },
 
     kn: {
@@ -189,7 +193,11 @@ window.SoilI18n = {
       chat_chip_track: 'SC-2026-1042 ಟ್ರ್ಯಾಕ್',
       chat_chip_labs: 'ಮಂಡ್ಯ ಲ್ಯಾಬ್‌ಗಳು',
       chat_chip_guide: 'ಮಾದರಿ ಹಂತಗಳು',
-      chat_welcome: 'ನಮಸ್ಕಾರ! ನಾನು **SoilCare AI ಸಹಾಯಕ** 🌱. ನಿಮ್ಮ ಮಣ್ಣಿನ pH/NPK ಮೌಲ್ಯಗಳು, ರಸಗೊಬ್ಬರ ಪ್ರಮಾಣ, ಜಿಲ್ಲಾ ಲ್ಯಾಬ್‌ಗಳು ಅಥವಾ ಟ್ರ್ಯಾಕಿಂಗ್ ID ಕುರಿತು ಕೇಳಿ.'
+      chat_welcome: 'ನಮಸ್ಕಾರ! ನಾನು **SoilCare AI ಸಹಾಯಕ** 🌱. ನಿಮ್ಮ ಮಣ್ಣಿನ pH/NPK ಮೌಲ್ಯಗಳು, ರಸಗೊಬ್ಬರ ಪ್ರಮಾಣ, ಜಿಲ್ಲಾ ಲ್ಯಾಬ್‌ಗಳು ಅಥವಾ ಟ್ರ್ಯಾಕಿಂಗ್ ID ಕುರಿತು ಕೇಳಿ.',
+      map_title: 'ಸಂವಾದಾತ್ಮಕ ಮಣ್ಣಿನ ಲ್ಯಾಬ್ & ಜಿಲ್ಲಾ ಆರೋಗ್ಯ ನಕ್ಷೆ',
+      map_find_nearest: '📍 ಹತ್ತಿರದ ಲ್ಯಾಬ್ ಹುಡುಕಿ',
+      map_directions: 'ಮಾರ್ಗ',
+      map_away: 'ಕಿ.ಮೀ ದೂರ'
     },
 
     hi: {
@@ -280,7 +288,11 @@ window.SoilI18n = {
       chat_chip_track: 'SC-2026-1042 ट्रैक',
       chat_chip_labs: 'मंड्या लैब',
       chat_chip_guide: 'सैंपल के नियम',
-      chat_welcome: 'नमस्ते! मैं **SoilCare AI सहायक** 🌱 हूँ। मुझसे मिट्टी के pH/NPK मान, खाद की मात्रा, जिला लैब, सैंपल लेने के तरीके या ट्रैकिंग ID के बारे में पूछें।'
+      chat_welcome: 'नमस्ते! मैं **SoilCare AI सहायक** 🌱 हूँ। मुझसे मिट्टी के pH/NPK मान, खाद की मात्रा, जिला लैब, सैंपल लेने के तरीके या ट्रैकिंग ID के बारे में पूछें।',
+      map_title: 'इंटरैक्टिव मृदा लैब और जिला स्वास्थ्य मानचित्र',
+      map_find_nearest: '📍 नज़दीकी लैब खोजें',
+      map_directions: 'दिशा-निर्देश',
+      map_away: 'किमी दूर'
     }
   },
 

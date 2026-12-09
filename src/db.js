@@ -25,6 +25,8 @@ function initDatabase(dbPath) {
       accreditation TEXT NOT NULL,
       turnaround_days INTEGER NOT NULL DEFAULT 3,
       daily_slots INTEGER NOT NULL DEFAULT 15,
+      lat REAL,
+      lng REAL,
       packages_json TEXT NOT NULL
     );
 
@@ -114,8 +116,26 @@ function initDatabase(dbPath) {
     );
   `);
 
+  ensureLabCoordinates(db);
   seedIfEmpty(db);
   return db;
+}
+
+function ensureLabCoordinates(db) {
+  const cols = db.prepare('PRAGMA table_info(labs)').all().map((c) => c.name);
+  if (!cols.includes('lat')) db.exec('ALTER TABLE labs ADD COLUMN lat REAL;');
+  if (!cols.includes('lng')) db.exec('ALTER TABLE labs ADD COLUMN lng REAL;');
+
+  const defaults = {
+    Mandya: [12.5218, 76.8951],
+    Mysuru: [12.3052, 76.6552],
+    Hassan: [13.0068, 76.1004],
+    Tumakuru: [13.3379, 77.1173]
+  };
+  const upd = db.prepare('UPDATE labs SET lat = ?, lng = ? WHERE district = ? AND (lat IS NULL OR lng IS NULL)');
+  for (const [dist, [lat, lng]] of Object.entries(defaults)) {
+    upd.run(lat, lng, dist);
+  }
 }
 
 function seedIfEmpty(db) {
@@ -129,8 +149,8 @@ function seedIfEmpty(db) {
   ];
 
   const insertLab = db.prepare(`
-    INSERT INTO labs (name, district, address, phone, accreditation, turnaround_days, daily_slots, packages_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO labs (name, district, address, phone, accreditation, turnaround_days, daily_slots, lat, lng, packages_json)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const lab1 = insertLab.run(
@@ -141,6 +161,8 @@ function seedIfEmpty(db) {
     'NABL & State Agri Certified',
     2,
     20,
+    12.5218,
+    76.8951,
     JSON.stringify(standardPackages)
   ).lastInsertRowid;
 
@@ -152,6 +174,8 @@ function seedIfEmpty(db) {
     'ICAR Partner Lab',
     3,
     18,
+    12.3052,
+    76.6552,
     JSON.stringify(standardPackages)
   ).lastInsertRowid;
 
@@ -163,6 +187,8 @@ function seedIfEmpty(db) {
     'State Dept. of Agriculture Approved',
     2,
     14,
+    13.0068,
+    76.1004,
     JSON.stringify(standardPackages)
   ).lastInsertRowid;
 
@@ -174,6 +200,8 @@ function seedIfEmpty(db) {
     'KVK Certified Lab',
     3,
     16,
+    13.3379,
+    77.1173,
     JSON.stringify(standardPackages)
   ).lastInsertRowid;
 

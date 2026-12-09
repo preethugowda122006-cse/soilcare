@@ -64,6 +64,9 @@ test('Full API lifecycle: auth, password reset, booking, lab publishing, and com
   const labsRes = await apiFetch(baseUrl, '/api/labs');
   assert.equal(labsRes.status, 200);
   assert.ok(labsRes.data.labs.length >= 4);
+  assert.ok(typeof labsRes.data.labs[0].lat === 'number');
+  assert.ok(typeof labsRes.data.labs[0].lng === 'number');
+  assert.ok(Array.isArray(labsRes.data.districtInsights));
 
   const sampleRep = await apiFetch(baseUrl, '/api/reports/sample');
   assert.equal(sampleRep.status, 200);

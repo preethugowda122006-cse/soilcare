@@ -188,9 +188,24 @@ window.SoilViewsPublic = {
             <select id="labDistrictFilter" class="input" aria-label="Filter labs by district">
               <option value="All">All Districts</option>
             </select>
+            <button type="button" id="findNearestLabBtn" class="btn btn-outline btn-sm">${ctx.esc(t('map_find_nearest'))}</button>
           </div>
           <a href="/guide" class="btn btn-soft btn-sm" data-link>How to Collect Sample →</a>
         </div>
+
+        <div class="card map-card">
+          <div class="map-header">
+            <h3 style="font-size:1.05rem;">🗺️ ${ctx.esc(t('map_title'))}</h3>
+            <span id="nearestStatusBadge" class="badge badge-tag">4 Districts Mapped</span>
+          </div>
+          <div id="labsMap" aria-label="Interactive soil laboratories map"></div>
+          <div class="map-legend">
+            <span>🟢 Healthy District Avg (80+)</span>
+            <span>🟡 Moderate District Avg (60–79)</span>
+            <span>📍 Click any pin for directions &amp; booking</span>
+          </div>
+        </div>
+
         <div id="labsGrid" class="grid-2">
           <div class="card">Loading laboratories...</div>
         </div>
@@ -207,13 +222,122 @@ window.SoilViewsPublic = {
         select.appendChild(opt);
       });
 
+      const insightByDistrict = Object.fromEntries((data.districtInsights || []).map((d) => [d.district, d]));
+      let userCoords = null;
+      let mapInstance = null;
+      let markersLayer = null;
+
+      const haversineKm = (lat1, lon1, lat2, lon2) => {
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const R = 6371;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return Number((2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1));
+      };
+
+      const initMap = () => {
+        const mapEl = document.getElementById('labsMap');
+        if (!mapEl) return;
+        if (typeof window.L === 'undefined') {
+          mapEl.innerHTML = '<div style="padding:24px; text-align:center;" class="muted">Map tiles unavailable offline — use the lab cards &amp; Directions links below.</div>';
+          return;
+        }
+        mapInstance = window.L.map(mapEl).setView([12.78, 76.68], 8);
+        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 18
+        }).addTo(mapInstance);
+        markersLayer = window.L.layerGroup().addTo(mapInstance);
+      };
+
+      const updateMap = (labs) => {
+        if (!mapInstance || !markersLayer) return;
+        markersLayer.clearLayers();
+        const bounds = [];
+
+        if (userCoords) {
+          const userMarker = window.L.circleMarker([userCoords.lat, userCoords.lng], {
+            radius: 8,
+            color: '#1d4ed8',
+            fillColor: '#3b82f6',
+            fillOpacity: 0.9
+          }).bindPopup('<strong>Your Location</strong>');
+          userMarker.addTo(markersLayer);
+          bounds.push([userCoords.lat, userCoords.lng]);
+        }
+
+        labs.forEach((lab) => {
+          if (typeof lab.lat !== 'number' || typeof lab.lng !== 'number') return;
+          const insight = insightByDistrict[lab.district];
+          const color = !insight ? '#1b6b3a' : insight.avgScore >= 80 ? '#15803d' : '#d97706';
+          const marker = window.L.circleMarker([lab.lat, lab.lng], {
+            radius: 10,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: color,
+            fillOpacity: 0.95
+          });
+
+          const distLine = typeof lab.distanceKm === 'number' ? `<br><strong>${lab.distanceKm} ${ctx.esc(t('map_away'))}</strong>` : '';
+          const insightLine = insight
+            ? `<br>District Avg: <strong>${insight.avgScore}/100</strong> (pH ${insight.avgPh})`
+            : '';
+
+          marker.bindPopup(`
+            <div style="min-width:190px; font-family:Poppins,sans-serif; font-size:12.5px;">
+              <strong>${ctx.esc(lab.name)}</strong><br>
+              <span>${ctx.esc(lab.address)}</span>${distLine}${insightLine}
+              <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm popup-book-btn" data-lab-id="${lab.id}">Book</button>
+                <a class="btn btn-soft btn-sm" target="_blank" rel="noopener noreferrer"
+                   href="https://www.google.com/maps/dir/?api=1&destination=${lab.lat},${lab.lng}">${ctx.esc(t('map_directions'))}</a>
+              </div>
+            </div>
+          `);
+
+          marker.on('popupopen', () => {
+            const btn = document.querySelector(`.popup-book-btn[data-lab-id="${lab.id}"]`);
+            if (btn) {
+              btn.addEventListener('click', () => {
+                sessionStorage.setItem('preselectLabId', String(lab.id));
+                ctx.navigate(ctx.user ? '/dashboard' : '/login');
+              });
+            }
+          });
+
+          marker.addTo(markersLayer);
+          bounds.push([lab.lat, lab.lng]);
+        });
+
+        if (bounds.length === 1) {
+          mapInstance.setView(bounds[0], 11);
+        } else if (bounds.length > 1) {
+          mapInstance.fitBounds(bounds, { padding: [36, 36] });
+        }
+      };
+
       const renderCards = (labs) => {
+        const list = labs.map((lab) => {
+          if (userCoords && typeof lab.lat === 'number' && typeof lab.lng === 'number') {
+            return { ...lab, distanceKm: haversineKm(userCoords.lat, userCoords.lng, lab.lat, lab.lng) };
+          }
+          return lab;
+        });
+        if (userCoords) {
+          list.sort((a, b) => (a.distanceKm ?? 9999) - (b.distanceKm ?? 9999));
+        }
+
+        updateMap(list);
+
         const grid = document.getElementById('labsGrid');
-        if (!labs.length) {
+        if (!list.length) {
           grid.innerHTML = '<div class="card">No laboratories found for the selected district.</div>';
           return;
         }
-        grid.innerHTML = labs.map((lab) => `
+        grid.innerHTML = list.map((lab) => {
+          const insight = insightByDistrict[lab.district];
+          return `
           <div class="card">
             <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
               <div>
@@ -226,7 +350,18 @@ window.SoilViewsPublic = {
               <span class="badge badge-tag">🏅 ${ctx.esc(lab.accreditation)}</span>
               <span class="badge badge-tag">📞 ${ctx.esc(lab.phone)}</span>
               <span class="badge badge-tag">🗓️ ${lab.dailySlots} slots/day</span>
+              ${typeof lab.distanceKm === 'number' ? `<span class="badge badge-optimal">📏 ${lab.distanceKm} ${ctx.esc(t('map_away'))}</span>` : ''}
+              ${insight ? `<span class="badge badge-tag">🌱 Soil Score ${insight.avgScore}/100</span>` : ''}
             </div>
+
+            ${typeof lab.lat === 'number' ? `
+              <div class="mt-1">
+                <a class="btn btn-soft btn-sm" target="_blank" rel="noopener noreferrer"
+                   href="https://www.google.com/maps/dir/?api=1&destination=${lab.lat},${lab.lng}">
+                  🧭 ${ctx.esc(t('map_directions'))}
+                </a>
+              </div>
+            ` : ''}
 
             <div class="mt-2">
               <strong style="font-size:0.88rem;">Available Test Packages:</strong>
@@ -246,7 +381,8 @@ window.SoilViewsPublic = {
               </div>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         grid.querySelectorAll('.book-lab-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -264,10 +400,32 @@ window.SoilViewsPublic = {
         });
       };
 
-      renderCards(data.labs);
+      initMap();
+      let activeLabs = data.labs;
+      renderCards(activeLabs);
+
       select.addEventListener('change', async () => {
         const res = await SoilApi.get(`/api/labs?district=${encodeURIComponent(select.value)}`);
-        renderCards(res.labs);
+        activeLabs = res.labs;
+        renderCards(activeLabs);
+      });
+
+      document.getElementById('findNearestLabBtn').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          ctx.toast('Geolocation is not supported by your browser.', 'error');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            document.getElementById('nearestStatusBadge').textContent = 'Sorted by Nearest Lab';
+            renderCards(activeLabs);
+            ctx.toast('Sorted labs by closest distance to your location!', 'success');
+          },
+          () => {
+            ctx.toast('Location permission denied. You can still filter labs by district or click map pins.', 'error');
+          }
+        );
       });
     } catch (err) {
       document.getElementById('labsGrid').innerHTML = `<div class="card">${ctx.esc(err.message)}</div>`;

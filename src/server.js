@@ -119,6 +119,8 @@ function formatLabRow(row) {
     accreditation: row.accreditation,
     turnaroundDays: row.turnaround_days,
     dailySlots: row.daily_slots,
+    lat: row.lat,
+    lng: row.lng,
     packages: JSON.parse(row.packages_json)
   };
 }
@@ -339,7 +341,8 @@ function createRequestHandler(db) {
         const districts = db.prepare('SELECT DISTINCT district FROM labs ORDER BY district ASC').all().map((r) => r.district);
         return sendJson(res, 200, {
           labs: rows.map(formatLabRow),
-          districts
+          districts,
+          districtInsights: computeDistrictInsights(db)
         });
       }
 
