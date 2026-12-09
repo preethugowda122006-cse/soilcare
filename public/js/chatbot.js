@@ -52,7 +52,7 @@ window.SoilChatbot = {
 
     const welcomeEl = this.appendBotMessage(
       t('chat_welcome'),
-      [{ label: t('nav_calc'), href: '/calculator' }]
+      [{ label: t('nav_labs'), href: '/labs' }]
     );
     if (welcomeEl) welcomeEl.setAttribute('data-welcome-bubble', 'true');
 
@@ -103,7 +103,7 @@ window.SoilChatbot = {
       const esc = window.SoilApp.esc;
       welcomeBubble.querySelector('div').innerHTML = this.formatReplyHtml(t('chat_welcome'), esc);
       const actBtn = welcomeBubble.querySelector('.chat-actions button');
-      if (actBtn) actBtn.textContent = t('nav_calc');
+      if (actBtn) actBtn.textContent = t('nav_labs');
     }
   },
 

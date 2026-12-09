@@ -142,13 +142,40 @@ test('Full API lifecycle: auth, password reset, booking, lab publishing, and com
   assert.equal(trackRes.status, 200);
   assert.equal(trackRes.data.tracking.status, 'Booked');
 
-  // 4. Lab technician logs in, advances status, and publishes report
+  // 4. Role-enforced logins & Lab Scientist Calculator access
+  const wrongPortalFarmer = await apiFetch(baseUrl, '/api/auth/login', {
+    method: 'POST',
+    body: { username: 'kiran_test', password: 'newpassword123', portalRole: 'lab_staff' }
+  });
+  assert.equal(wrongPortalFarmer.status, 403);
+
+  const wrongPortalSci = await apiFetch(baseUrl, '/api/auth/login', {
+    method: 'POST',
+    body: { username: 'dr_anitha_lab', password: 'labstaff123', portalRole: 'farmer' }
+  });
+  assert.equal(wrongPortalSci.status, 403);
+
+  const farmerCalcDenied = await apiFetch(baseUrl, '/api/calculator', {
+    method: 'POST',
+    cookie: farmerCookie,
+    body: { crop: 'rice', ph: 6.5 }
+  });
+  assert.equal(farmerCalcDenied.status, 403);
+
   const labLogin = await apiFetch(baseUrl, '/api/auth/login', {
     method: 'POST',
-    body: { username: 'dr_anitha_lab', password: 'labstaff123' }
+    body: { username: 'dr_anitha_lab', password: 'labstaff123', portalRole: 'lab_staff' }
   });
   assert.equal(labLogin.status, 200);
   const labCookie = labLogin.setCookie.split(';')[0];
+
+  const labCalcAllowed = await apiFetch(baseUrl, '/api/calculator', {
+    method: 'POST',
+    cookie: labCookie,
+    body: { crop: 'rice', area: 2, ph: 5.5, ec: 0.4, oc: 0.4, nitrogen: 200, phosphorus: 10, potassium: 120 }
+  });
+  assert.equal(labCalcAllowed.status, 200);
+  assert.ok(labCalcAllowed.data.result.healthScore > 0);
 
   const statusRes = await apiFetch(baseUrl, `/api/lab-portal/bookings/${bookingId}/status`, {
     method: 'PATCH',

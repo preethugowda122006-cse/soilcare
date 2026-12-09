@@ -164,7 +164,9 @@ function generateRuleBasedReply(message, db, user, language = 'en') {
       lines.push(`• **Soil Corrections:** ${res.amendments.map((a) => `${a.type} (${a.amount})`).join('; ')}`);
     }
     lines.push(`• **Tip:** ${res.tips[0]}`);
-    actions.push({ label: 'Open Full Calculator', href: '/calculator' });
+    actions.push(user?.role === 'lab_staff'
+      ? { label: 'Open Lab Soil Calculator', href: '/lab-portal' }
+      : { label: 'Lab Scientist Login', href: '/lab-login' });
     return { reply: lines.join('\n'), actions, mode: 'soilcare-grounded' };
   }
 

@@ -1,19 +1,27 @@
 'use strict';
 
 window.SoilViewsPortals = {
-  renderLogin(app, ctx) {
+  renderLogin(app, ctx, defaultRole = 'farmer') {
     const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
+    let activeRole = defaultRole === 'lab_staff' ? 'lab_staff' : 'farmer';
+
     app.innerHTML = `
       <div class="container">
         <div class="card auth-wrap">
           <h2>${ctx.esc(t('auth_login_title'))}</h2>
           <p class="muted mb-2">${ctx.esc(t('auth_login_sub'))}</p>
 
+          <div class="tabs" style="margin-bottom:14px;">
+            <button type="button" class="tab-btn ${activeRole === 'farmer' ? 'active' : ''}" data-role="farmer" id="tabFarmerLogin">${ctx.esc(t('auth_tab_farmer'))}</button>
+            <button type="button" class="tab-btn ${activeRole === 'lab_staff' ? 'active' : ''}" data-role="lab_staff" id="tabScientistLogin">${ctx.esc(t('auth_tab_scientist'))}</button>
+          </div>
+
+          <p id="roleNote" class="muted mb-2" style="font-size:0.84rem;"></p>
+
           <div class="demo-box">
             <p><strong>${ctx.esc(t('auth_demo_title'))}</strong> ${ctx.esc(t('auth_demo_sub'))}</p>
             <div class="demo-btns">
-              <button type="button" class="btn btn-primary btn-sm" id="demoFarmerBtn">${ctx.esc(t('auth_demo_farmer'))}</button>
-              <button type="button" class="btn btn-accent btn-sm" id="demoLabBtn">${ctx.esc(t('auth_demo_lab'))}</button>
+              <button type="button" class="btn btn-primary btn-sm" id="demoRoleBtn"></button>
             </div>
           </div>
 
@@ -26,7 +34,7 @@ window.SoilViewsPortals = {
               <label for="loginPassword">${ctx.esc(t('auth_password'))}</label>
               <input id="loginPassword" name="password" type="password" class="input" required />
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;">${ctx.esc(t('btn_login'))}</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;" id="loginSubmitBtn">${ctx.esc(t('btn_login'))}</button>
           </form>
 
           <div class="mt-2" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.86rem;">
@@ -37,9 +45,23 @@ window.SoilViewsPortals = {
       </div>
     `;
 
-    const doLogin = async (username, password) => {
+    const syncRoleUi = () => {
+      document.getElementById('tabFarmerLogin').classList.toggle('active', activeRole === 'farmer');
+      document.getElementById('tabScientistLogin').classList.toggle('active', activeRole === 'lab_staff');
+      document.getElementById('roleNote').textContent = activeRole === 'lab_staff'
+        ? t('auth_scientist_note')
+        : t('auth_farmer_note');
+      const demoBtn = document.getElementById('demoRoleBtn');
+      demoBtn.textContent = activeRole === 'lab_staff' ? t('auth_demo_lab') : t('auth_demo_farmer');
+      demoBtn.className = activeRole === 'lab_staff' ? 'btn btn-accent btn-sm' : 'btn btn-primary btn-sm';
+      document.getElementById('loginSubmitBtn').textContent = activeRole === 'lab_staff'
+        ? t('auth_tab_scientist')
+        : t('auth_tab_farmer');
+    };
+
+    const doLogin = async (username, password, portalRole) => {
       try {
-        const { user } = await SoilApi.post('/api/auth/login', { username, password });
+        const { user } = await SoilApi.post('/api/auth/login', { username, password, portalRole });
         ctx.setUser(user);
         ctx.toast(`Welcome back, ${user.firstName}!`, 'success');
         ctx.navigate(user.role === 'lab_staff' ? '/lab-portal' : '/dashboard');
@@ -48,20 +70,32 @@ window.SoilViewsPortals = {
       }
     };
 
+    syncRoleUi();
+
+    document.getElementById('tabFarmerLogin').addEventListener('click', () => {
+      activeRole = 'farmer';
+      syncRoleUi();
+    });
+    document.getElementById('tabScientistLogin').addEventListener('click', () => {
+      activeRole = 'lab_staff';
+      syncRoleUi();
+    });
+
     document.getElementById('loginForm').addEventListener('submit', (e) => {
       e.preventDefault();
       doLogin(
         document.getElementById('loginUsername').value.trim(),
-        document.getElementById('loginPassword').value
+        document.getElementById('loginPassword').value,
+        activeRole
       );
     });
 
-    document.getElementById('demoFarmerBtn').addEventListener('click', () => {
-      doLogin('ramesh_farmer', 'farmer123');
-    });
-
-    document.getElementById('demoLabBtn').addEventListener('click', () => {
-      doLogin('dr_anitha_lab', 'labstaff123');
+    document.getElementById('demoRoleBtn').addEventListener('click', () => {
+      if (activeRole === 'lab_staff') {
+        doLogin('dr_anitha_lab', 'labstaff123', 'lab_staff');
+      } else {
+        doLogin('ramesh_farmer', 'farmer123', 'farmer');
+      }
     });
   },
 
@@ -74,6 +108,19 @@ window.SoilViewsPortals = {
           <p class="muted mb-2">${ctx.esc(t('auth_reg_sub'))}</p>
 
           <form id="registerForm">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="regRole">${ctx.esc(t('auth_reg_role'))}</label>
+                <select id="regRole" name="role" class="input">
+                  <option value="farmer">${ctx.esc(t('auth_role_farmer'))}</option>
+                  <option value="lab_staff">${ctx.esc(t('auth_role_scientist'))}</option>
+                </select>
+              </div>
+              <div class="form-group hidden" id="regLabWrap">
+                <label for="regLabId">${ctx.esc(t('auth_select_lab'))}</label>
+                <select id="regLabId" name="labId" class="input"></select>
+              </div>
+            </div>
             <div class="form-row-2">
               <div class="form-group">
                 <label for="regFirst">${ctx.esc(t('auth_first_name'))}</label>
@@ -129,9 +176,18 @@ window.SoilViewsPortals = {
 
     SoilApi.get('/api/labs').then((res) => {
       const sel = document.getElementById('regDistrict');
-      if (!sel || !res.districts || !res.districts.length) return;
-      sel.innerHTML = res.districts.map((d) => `<option value="${ctx.esc(d)}">${ctx.esc(d)}</option>`).join('');
+      if (sel && res.districts && res.districts.length) {
+        sel.innerHTML = res.districts.map((d) => `<option value="${ctx.esc(d)}">${ctx.esc(d)}</option>`).join('');
+      }
+      const labSel = document.getElementById('regLabId');
+      if (labSel && res.labs && res.labs.length) {
+        labSel.innerHTML = res.labs.map((l) => `<option value="${l.id}">${ctx.esc(l.name)} (${ctx.esc(l.district)})</option>`).join('');
+      }
     }).catch(() => {});
+
+    document.getElementById('regRole').addEventListener('change', (e) => {
+      document.getElementById('regLabWrap').classList.toggle('hidden', e.target.value !== 'lab_staff');
+    });
 
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -139,8 +195,8 @@ window.SoilViewsPortals = {
       try {
         const { user } = await SoilApi.post('/api/auth/register', payload);
         ctx.setUser(user);
-        ctx.toast('Farmer account created!', 'success');
-        ctx.navigate('/dashboard');
+        ctx.toast('Account created!', 'success');
+        ctx.navigate(user.role === 'lab_staff' ? '/lab-portal' : '/dashboard');
       } catch (err) {
         ctx.toast(err.message, 'error');
       }
@@ -441,10 +497,10 @@ window.SoilViewsPortals = {
     }
   },
 
-  async renderLabPortal(app, ctx) {
+  async renderLabPortal(app, ctx, defaultTab = 'queue') {
     if (!ctx.user || ctx.user.role !== 'lab_staff') {
-      ctx.toast('Please sign in as Lab Staff to access the Laboratory Portal.', 'error');
-      ctx.navigate('/login');
+      ctx.toast('Please sign in as a Lab Scientist to access the Lab Scientist Portal.', 'error');
+      ctx.navigate('/lab-login');
       return;
     }
 
@@ -459,9 +515,32 @@ window.SoilViewsPortals = {
         </div>
       </section>
       <section class="container">
-        <div id="labQueueContainer" class="card">Loading...</div>
+        <div class="tabs">
+          <button type="button" class="tab-btn ${defaultTab === 'queue' ? 'active' : ''}" data-lab-tab="queue">${ctx.esc(t('lab_tab_queue'))}</button>
+          <button type="button" class="tab-btn ${defaultTab === 'calculator' ? 'active' : ''}" data-lab-tab="calculator">${ctx.esc(t('lab_tab_calc'))}</button>
+        </div>
+        <div id="labQueueContainer" class="card ${defaultTab === 'queue' ? '' : 'hidden'}">Loading...</div>
+        <div id="labCalcContainer" class="${defaultTab === 'calculator' ? '' : 'hidden'}"></div>
       </section>
     `;
+
+    let calcInitialized = false;
+    const switchLabTab = async (tabName, prefill = {}) => {
+      app.querySelectorAll('[data-lab-tab]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-lab-tab') === tabName);
+      });
+      document.getElementById('labQueueContainer').classList.toggle('hidden', tabName !== 'queue');
+      const calcEl = document.getElementById('labCalcContainer');
+      calcEl.classList.toggle('hidden', tabName !== 'calculator');
+      if (tabName === 'calculator' && (!calcInitialized || Object.keys(prefill).length)) {
+        calcInitialized = true;
+        await window.SoilViewsPublic.renderCalculatorContent(calcEl, ctx, prefill);
+      }
+    };
+
+    app.querySelectorAll('[data-lab-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchLabTab(btn.getAttribute('data-lab-tab')));
+    });
 
     const loadQueue = async () => {
       try {
@@ -499,9 +578,14 @@ window.SoilViewsPortals = {
                       </select>
                     </td>
                     <td>
-                      <button class="btn btn-primary btn-sm publish-report-btn" data-booking-id="${b.id}" data-code="${ctx.esc(b.tracking_code)}">
-                        ${ctx.esc(b.report_id ? t('lab_btn_update') : t('lab_btn_enter'))}
-                      </button>
+                      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn btn-soft btn-sm analyze-calc-btn" data-crop="${ctx.esc(b.crop_planned)}" data-area="${b.farm_area}" data-unit="${ctx.esc(b.area_unit)}">
+                          ${ctx.esc(t('lab_btn_analyze'))}
+                        </button>
+                        <button class="btn btn-primary btn-sm publish-report-btn" data-booking-id="${b.id}" data-code="${ctx.esc(b.tracking_code)}">
+                          ${ctx.esc(b.report_id ? t('lab_btn_update') : t('lab_btn_enter'))}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 `).join('')}
@@ -528,6 +612,16 @@ window.SoilViewsPortals = {
             const bookingId = btn.getAttribute('data-booking-id');
             const code = btn.getAttribute('data-code');
             openPublishModal(bookingId, code);
+          });
+        });
+
+        box.querySelectorAll('.analyze-calc-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchLabTab('calculator', {
+              crop: btn.getAttribute('data-crop'),
+              area: btn.getAttribute('data-area'),
+              areaUnit: btn.getAttribute('data-unit')
+            });
           });
         });
       } catch (err) {
@@ -579,7 +673,10 @@ window.SoilViewsPortals = {
       });
     };
 
-    loadQueue();
+    await loadQueue();
+    if (defaultTab === 'calculator') {
+      switchLabTab('calculator');
+    }
   },
 
   renderReportModalHtml(rep, esc) {

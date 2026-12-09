@@ -102,6 +102,9 @@ window.SoilApp = {
       return window.SoilViewsPublic.renderLabs(app, ctx);
     }
     if (path === '/calculator') {
+      if (this.user && this.user.role === 'lab_staff') {
+        return window.SoilViewsPortals.renderLabPortal(app, ctx, 'calculator');
+      }
       return window.SoilViewsPublic.renderCalculator(app, ctx);
     }
     if (path === '/guide') {
@@ -110,8 +113,11 @@ window.SoilApp = {
     if (path === '/community') {
       return window.SoilViewsCommunity.renderCommunity(app, ctx);
     }
-    if (path === '/login') {
-      return window.SoilViewsPortals.renderLogin(app, ctx);
+    if (path === '/login' || path === '/farmer-login') {
+      return window.SoilViewsPortals.renderLogin(app, ctx, 'farmer');
+    }
+    if (path === '/lab-login') {
+      return window.SoilViewsPortals.renderLogin(app, ctx, 'lab_staff');
     }
     if (path === '/register') {
       return window.SoilViewsPortals.renderRegister(app, ctx);

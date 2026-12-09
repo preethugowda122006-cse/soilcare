@@ -15,7 +15,7 @@ window.SoilViewsPublic = {
                 ${ctx.esc(ctx.user ? t('hero_cta_dash') : t('hero_cta_start'))}
               </a>
               <a href="/labs" class="btn btn-outline" data-link>${ctx.esc(t('hero_cta_labs'))}</a>
-              <a href="/calculator" class="btn btn-soft" data-link>${ctx.esc(t('hero_cta_calc'))}</a>
+              <a href="${ctx.user?.role === 'lab_staff' ? '/lab-portal' : '/lab-login'}" class="btn btn-soft" data-link>${ctx.esc(t('hero_cta_calc'))}</a>
             </div>
             <div class="hero-badges">
               <div class="hero-badge"><strong>${ctx.esc(t('badge_easy'))}</strong>${ctx.esc(t('badge_easy_sub'))}</div>
@@ -74,7 +74,7 @@ window.SoilViewsPublic = {
               <div class="service-icon">📊</div>
               <h3>${ctx.esc(t('svc_2_title'))}</h3>
               <p class="muted mt-1">${ctx.esc(t('svc_2_desc'))}</p>
-              <a href="/calculator" class="btn btn-soft btn-sm mt-2" data-link>${ctx.esc(t('svc_2_cta'))}</a>
+              <a href="${ctx.user?.role === 'lab_staff' ? '/lab-portal' : '/lab-login'}" class="btn btn-soft btn-sm mt-2" data-link>${ctx.esc(t('svc_2_cta'))}</a>
             </div>
             <div class="card card-hover">
               <div class="service-icon">🌱</div>
@@ -474,6 +474,25 @@ window.SoilViewsPublic = {
   },
 
   async renderCalculator(app, ctx) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
+    app.innerHTML = `
+      <section class="page-hero">
+        <div class="container">
+          <h1>${ctx.esc(t('calc_title'))}</h1>
+          <p>${ctx.esc(t('calc_sub'))}</p>
+        </div>
+      </section>
+      <section class="container">
+        <div class="card" style="max-width:620px; margin:0 auto; text-align:center; padding:32px;">
+          <h3>🔬 ${ctx.esc(t('calc_locked_title'))}</h3>
+          <p class="muted mt-1 mb-2">${ctx.esc(t('calc_locked_sub'))}</p>
+          <a href="/lab-login" class="btn btn-primary" data-link>${ctx.esc(t('calc_locked_btn'))}</a>
+        </div>
+      </section>
+    `;
+  },
+
+  async renderCalculatorContent(targetEl, ctx, prefill = {}) {
     let crops = [
       { key: 'rice', name: 'Rice (Paddy)' },
       { key: 'wheat', name: 'Wheat' },
@@ -489,94 +508,90 @@ window.SoilViewsPublic = {
     }
 
     const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
-    app.innerHTML = `
-      <section class="page-hero">
-        <div class="container">
-          <h1>${ctx.esc(t('calc_title'))}</h1>
-          <p>${ctx.esc(t('calc_sub'))}</p>
-        </div>
-      </section>
-      <section class="container">
-        <div class="grid-2" style="align-items:start;">
-          <form class="card" id="calcForm">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-              <h3>${ctx.esc(t('calc_enter_title'))}</h3>
-              <button type="button" class="btn btn-soft btn-sm" id="loadAcidicPresetBtn">${ctx.esc(t('calc_preset_acid'))}</button>
-            </div>
+    const defaultCrop = prefill.crop || 'rice';
+    const defaultArea = prefill.area || 2;
+    const defaultUnit = prefill.areaUnit || 'acre';
 
-            <div class="form-row-3">
-              <div class="form-group">
-                <label for="calcCrop">${ctx.esc(t('calc_crop'))}</label>
-                <select id="calcCrop" name="crop">
-                  ${crops.map((c) => `<option value="${ctx.esc(c.key)}">${ctx.esc(window.SoilI18n ? window.SoilI18n.tr('crop', c.key, c.name) : c.name)}</option>`).join('')}
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="calcArea">${ctx.esc(t('calc_area'))}</label>
-                <input id="calcArea" name="area" type="number" step="0.1" min="0.1" value="2" class="input" />
-              </div>
-              <div class="form-group">
-                <label for="calcUnit">${ctx.esc(t('calc_unit'))}</label>
-                <select id="calcUnit" name="areaUnit">
-                  <option value="acre">${ctx.esc(t('calc_acre'))}</option>
-                  <option value="hectare">${ctx.esc(t('calc_hectare'))}</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row-3">
-              <div class="form-group">
-                <label for="calcPh">${ctx.esc(t('calc_ph'))}</label>
-                <input id="calcPh" name="ph" type="number" step="0.1" value="6.4" class="input" required />
-              </div>
-              <div class="form-group">
-                <label for="calcEc">${ctx.esc(t('calc_ec'))}</label>
-                <input id="calcEc" name="ec" type="number" step="0.01" value="0.45" class="input" required />
-              </div>
-              <div class="form-group">
-                <label for="calcOc">${ctx.esc(t('calc_oc'))}</label>
-                <input id="calcOc" name="oc" type="number" step="0.01" value="0.48" class="input" required />
-              </div>
-            </div>
-
-            <div class="form-row-3">
-              <div class="form-group">
-                <label for="calcN">${ctx.esc(t('calc_n'))}</label>
-                <input id="calcN" name="nitrogen" type="number" step="1" value="230" class="input" required />
-              </div>
-              <div class="form-group">
-                <label for="calcP">${ctx.esc(t('calc_p'))}</label>
-                <input id="calcP" name="phosphorus" type="number" step="0.5" value="14" class="input" required />
-              </div>
-              <div class="form-group">
-                <label for="calcK">${ctx.esc(t('calc_k'))}</label>
-                <input id="calcK" name="potassium" type="number" step="1" value="175" class="input" required />
-              </div>
-            </div>
-
-            <div class="form-row-3">
-              <div class="form-group">
-                <label for="calcZn">${ctx.esc(t('calc_zn'))}</label>
-                <input id="calcZn" name="zinc" type="number" step="0.01" value="0.52" class="input" />
-              </div>
-              <div class="form-group">
-                <label for="calcB">${ctx.esc(t('calc_b'))}</label>
-                <input id="calcB" name="boron" type="number" step="0.01" value="0.65" class="input" />
-              </div>
-              <div class="form-group">
-                <label for="calcS">${ctx.esc(t('calc_s'))}</label>
-                <input id="calcS" name="sulphur" type="number" step="0.1" value="12" class="input" />
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width:100%;">${ctx.esc(t('calc_submit'))}</button>
-          </form>
-
-          <div id="calcOutput" class="card">
-            <p class="muted">${ctx.esc(t('calc_calculating'))}</p>
+    targetEl.innerHTML = `
+      <div class="grid-2" style="align-items:start;">
+        <form class="card" id="calcForm">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3>${ctx.esc(t('calc_enter_title'))}</h3>
+            <button type="button" class="btn btn-soft btn-sm" id="loadAcidicPresetBtn">${ctx.esc(t('calc_preset_acid'))}</button>
           </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="calcCrop">${ctx.esc(t('calc_crop'))}</label>
+              <select id="calcCrop" name="crop">
+                ${crops.map((c) => `<option value="${ctx.esc(c.key)}" ${c.key === defaultCrop ? 'selected' : ''}>${ctx.esc(window.SoilI18n ? window.SoilI18n.tr('crop', c.key, c.name) : c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="calcArea">${ctx.esc(t('calc_area'))}</label>
+              <input id="calcArea" name="area" type="number" step="0.1" min="0.1" value="${ctx.esc(defaultArea)}" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="calcUnit">${ctx.esc(t('calc_unit'))}</label>
+              <select id="calcUnit" name="areaUnit">
+                <option value="acre" ${defaultUnit === 'acre' ? 'selected' : ''}>${ctx.esc(t('calc_acre'))}</option>
+                <option value="hectare" ${defaultUnit === 'hectare' ? 'selected' : ''}>${ctx.esc(t('calc_hectare'))}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="calcPh">${ctx.esc(t('calc_ph'))}</label>
+              <input id="calcPh" name="ph" type="number" step="0.1" value="6.4" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="calcEc">${ctx.esc(t('calc_ec'))}</label>
+              <input id="calcEc" name="ec" type="number" step="0.01" value="0.45" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="calcOc">${ctx.esc(t('calc_oc'))}</label>
+              <input id="calcOc" name="oc" type="number" step="0.01" value="0.48" class="input" required />
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="calcN">${ctx.esc(t('calc_n'))}</label>
+              <input id="calcN" name="nitrogen" type="number" step="1" value="230" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="calcP">${ctx.esc(t('calc_p'))}</label>
+              <input id="calcP" name="phosphorus" type="number" step="0.5" value="14" class="input" required />
+            </div>
+            <div class="form-group">
+              <label for="calcK">${ctx.esc(t('calc_k'))}</label>
+              <input id="calcK" name="potassium" type="number" step="1" value="175" class="input" required />
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="calcZn">${ctx.esc(t('calc_zn'))}</label>
+              <input id="calcZn" name="zinc" type="number" step="0.01" value="0.52" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="calcB">${ctx.esc(t('calc_b'))}</label>
+              <input id="calcB" name="boron" type="number" step="0.01" value="0.65" class="input" />
+            </div>
+            <div class="form-group">
+              <label for="calcS">${ctx.esc(t('calc_s'))}</label>
+              <input id="calcS" name="sulphur" type="number" step="0.1" value="12" class="input" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">${ctx.esc(t('calc_submit'))}</button>
+        </form>
+
+        <div id="calcOutput" class="card">
+          <p class="muted">${ctx.esc(t('calc_calculating'))}</p>
         </div>
-      </section>
+      </div>
     `;
 
     const runCalc = async () => {

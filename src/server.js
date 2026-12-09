@@ -244,6 +244,16 @@ function createRequestHandler(db) {
 
         const username = String(body.username).trim();
         const email = String(body.email).trim().toLowerCase();
+        const role = body.role === 'lab_staff' ? 'lab_staff' : 'farmer';
+        let labId = null;
+        if (role === 'lab_staff') {
+          labId = Number(body.labId);
+          const labExists = db.prepare('SELECT id FROM labs WHERE id = ?').get(labId);
+          if (!labExists) {
+            return sendJson(res, 400, { error: 'Please select a valid laboratory for your Lab Scientist account.' });
+          }
+        }
+
         const existing = db.prepare('SELECT id FROM users WHERE username = ? OR email = ?').get(username, email);
         if (existing) {
           return sendJson(res, 409, { error: 'An account with this username or email already exists.' });
@@ -252,7 +262,7 @@ function createRequestHandler(db) {
         const now = new Date().toISOString();
         const result = db.prepare(`
           INSERT INTO users (username, first_name, last_name, email, phone, village, district, password_hash, role, lab_id, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'farmer', NULL, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
           username,
           String(body.firstName).trim(),
@@ -262,6 +272,8 @@ function createRequestHandler(db) {
           String(body.village).trim(),
           String(body.district).trim(),
           hashPassword(String(body.password)),
+          role,
+          labId,
           now
         );
 
@@ -280,6 +292,14 @@ function createRequestHandler(db) {
         const user = db.prepare('SELECT * FROM users WHERE username = ? OR LOWER(email) = LOWER(?)').get(identifier, identifier);
         if (!user || !verifyPassword(password, user.password_hash)) {
           return sendJson(res, 401, { error: 'Invalid username or password.' });
+        }
+
+        const portalRole = body.portalRole;
+        if (portalRole === 'farmer' && user.role !== 'farmer') {
+          return sendJson(res, 403, { error: 'This is a Lab Scientist account. Please use Lab Scientist Login.' });
+        }
+        if (portalRole === 'lab_staff' && user.role !== 'lab_staff') {
+          return sendJson(res, 403, { error: 'This is a Farmer account. Please use Farmer Login.' });
         }
 
         return sendJson(res, 200, { user: sanitizeUser(user) }, { 'Set-Cookie': createSessionCookie(user) });
@@ -367,6 +387,10 @@ function createRequestHandler(db) {
       }
 
       if (pathname === '/api/calculator' && method === 'POST') {
+        const user = getAuthenticatedUser(req, db);
+        if (!user || user.role !== 'lab_staff') {
+          return sendJson(res, 403, { error: 'Lab Scientist login required to access the Soil Calculator.' });
+        }
         const body = await readJsonBody(req);
         const result = analyzeSoilAndRecommend(body);
         return sendJson(res, 200, { result });
