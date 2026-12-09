@@ -91,6 +91,9 @@ window.SoilApp = {
     };
 
     window.scrollTo(0, 0);
+    app.classList.remove('view-enter');
+    void app.offsetWidth;
+    app.classList.add('view-enter');
 
     if (path === '/' || path === '') {
       return window.SoilViewsPublic.renderHome(app, ctx);
@@ -129,6 +132,20 @@ window.SoilApp = {
   async init() {
     // Intercept internal [data-link] clicks
     document.addEventListener('click', (e) => {
+      const rippleTarget = e.target.closest('.btn, .tab-btn, .chip-btn, .upvote-btn, .card-hover');
+      if (rippleTarget) {
+        const rect = rippleTarget.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'click-ripple';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${(e.clientX || rect.left + rect.width / 2) - rect.left - size / 2}px`;
+        ripple.style.top = `${(e.clientY || rect.top + rect.height / 2) - rect.top - size / 2}px`;
+        rippleTarget.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 500);
+      }
+
       const link = e.target.closest('a[data-link]');
       if (link) {
         e.preventDefault();

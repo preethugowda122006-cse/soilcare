@@ -1094,3 +1094,147 @@ th {
   font-size: 0.8rem;
   color: var(--muted);
 }
+
+/* Smooth Animations & Click Micro-Interactions */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes chatPanelSlide {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes rippleExpand {
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(217, 119, 6, 0);
+  }
+}
+
+@keyframes gaugeGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.view-enter {
+  animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn,
+.tab-btn,
+.chip-btn,
+.upvote-btn,
+.card-hover {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn:active,
+.tab-btn:active,
+.chip-btn:active,
+.upvote-btn:active {
+  transform: scale(0.96);
+}
+
+.card-hover:active {
+  transform: scale(0.985);
+}
+
+.click-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  transform: scale(0);
+  animation: rippleExpand 0.48s ease-out forwards;
+  pointer-events: none;
+}
+
+.btn-soft .click-ripple,
+.btn-outline .click-ripple,
+.chip-btn .click-ripple,
+.card-hover .click-ripple,
+.upvote-btn .click-ripple,
+.tab-btn .click-ripple {
+  background: rgba(27, 107, 58, 0.18);
+}
+
+.modal-backdrop:not(.hidden) {
+  animation: modalBackdropFade 0.18s ease-out both;
+}
+
+.modal-backdrop:not(.hidden) .modal-card {
+  animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chatbot-panel:not(.hidden) {
+  animation: chatPanelSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chat-msg {
+  animation: fadeSlideUp 0.2s ease-out both;
+}
+
+.toast {
+  animation: fadeSlideUp 0.22s ease-out both;
+}
+
+.gauge-fill {
+  transform-origin: left center;
+  animation: gaugeGrow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.timeline-step.current {
+  animation: pulseGlow 2.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
