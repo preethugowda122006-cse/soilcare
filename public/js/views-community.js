@@ -180,9 +180,17 @@ window.SoilViewsCommunity = {
             </div>
             ${ctx.user
               ? '<button type="submit" class="btn btn-primary">Post Reply</button>'
-              : '<a href="/login" class="btn btn-primary" data-link onclick="window.SoilApp.closeModal()">Login to Reply</a>'}
+              : '<button type="button" class="btn btn-primary" id="loginToReplyBtn">Login to Reply</button>'}
           </form>
         `);
+
+        const loginBtn = document.getElementById('loginToReplyBtn');
+        if (loginBtn) {
+          loginBtn.addEventListener('click', () => {
+            ctx.closeModal();
+            ctx.navigate('/login');
+          });
+        }
 
         const replyForm = document.getElementById('replyForm');
         if (replyForm && ctx.user) {

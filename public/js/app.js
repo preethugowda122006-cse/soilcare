@@ -157,6 +157,9 @@ window.SoilApp = {
     }
 
     this.renderRoute();
+    if (window.SoilChatbot) {
+      window.SoilChatbot.init();
+    }
   }
 };
 

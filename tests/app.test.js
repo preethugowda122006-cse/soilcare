@@ -199,4 +199,36 @@ test('Full API lifecycle: auth, password reset, booking, lab publishing, and com
   const feedRes = await apiFetch(baseUrl, '/api/community/posts?district=Mandya');
   assert.equal(feedRes.status, 200);
   assert.ok(feedRes.data.districtInsights.some((d) => d.district === 'Mandya'));
+
+  // 6. AI Chatbot grounded queries (soil readings, tracking ID, labs, and farmer's own report)
+  const chatSoil = await apiFetch(baseUrl, '/api/chat', {
+    method: 'POST',
+    body: { message: 'pH 5.4, N 195, P 9, K 115 for sugarcane 2 acres' }
+  });
+  assert.equal(chatSoil.status, 200);
+  assert.ok(chatSoil.data.reply.includes('Sugarcane'));
+  assert.ok(chatSoil.data.reply.includes('Agricultural Lime'));
+
+  const chatTrack = await apiFetch(baseUrl, '/api/chat', {
+    method: 'POST',
+    body: { message: `Track ${trackingCode}` }
+  });
+  assert.equal(chatTrack.status, 200);
+  assert.ok(chatTrack.data.reply.includes(trackingCode));
+  assert.ok(chatTrack.data.reply.includes('Report Ready'));
+
+  const chatLab = await apiFetch(baseUrl, '/api/chat', {
+    method: 'POST',
+    body: { message: 'Which lab is in Mandya?' }
+  });
+  assert.equal(chatLab.status, 200);
+  assert.ok(chatLab.data.reply.includes('Mandya Agri-Tech Soil Lab'));
+
+  const chatMyReport = await apiFetch(baseUrl, '/api/chat', {
+    method: 'POST',
+    cookie: farmerCookie,
+    body: { message: 'What is my latest report?' }
+  });
+  assert.equal(chatMyReport.status, 200);
+  assert.ok(chatMyReport.data.reply.includes(trackingCode));
 });

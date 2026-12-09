@@ -20,6 +20,7 @@ const {
   computeSoilHealthScore,
   analyzeSoilAndRecommend
 } = require('./agronomy');
+const { handleChatMessage } = require('./chatbot');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
@@ -451,6 +452,22 @@ function createRequestHandler(db) {
         `).all(user.id);
 
         return sendJson(res, 200, { reports: rows.map(enrichReportRow) });
+      }
+
+      if (pathname === '/api/chat' && method === 'POST') {
+        const user = getAuthenticatedUser(req, db);
+        const body = await readJsonBody(req);
+        try {
+          const result = await handleChatMessage({
+            message: body.message,
+            history: body.history,
+            user,
+            db
+          });
+          return sendJson(res, 200, result);
+        } catch (chatErr) {
+          return sendJson(res, 400, { error: chatErr.message });
+        }
       }
 
       // --- Community Hub ---
