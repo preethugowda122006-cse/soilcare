@@ -276,9 +276,9 @@ function generateRuleBasedReply(message, db, user) {
 }
 
 async function tryExternalLLM(message, history, db, user) {
-  const geminiKey = process.env.GEMINI_API_KEY;
-  const openaiKey = process.env.OPENAI_API_KEY;
-  if (!geminiKey && !openaiKey) return null;
+  const geminiKey = (process.env.GEMINI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
+  const openaiKey = (process.env.OPENAI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
+  if (!geminiKey && !openaiKey) return { result: null, reason: 'missing_key' };
 
   const ctx = buildLiveContext(db, user, message);
   const extracted = extractSoilParameters(message);
@@ -306,13 +306,19 @@ async function tryExternalLLM(message, history, db, user) {
     calc ? `Calculated Agronomy Recommendation: ${JSON.stringify(calc)}` : ''
   ].filter(Boolean).join('\n');
 
+  let lastReason = 'unknown';
+
   try {
     if (geminiKey) {
       const recent = (Array.isArray(history) ? history.slice(-6) : [])
         .map((m) => `${m.role === 'user' ? 'Farmer' : 'Assistant'}: ${m.text}`)
         .join('\n');
       const prompt = `${systemPrompt}\n\nConversation:\n${recent}\nFarmer: ${message}\nAssistant:`;
-      const models = [process.env.GEMINI_MODEL || 'gemini-2.5-flash', 'gemini-2.0-flash'];
+      const models = Array.from(new Set([
+        process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        'gemini-2.0-flash',
+        'gemini-flash-latest'
+      ]));
       for (const model of models) {
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
@@ -325,12 +331,17 @@ async function tryExternalLLM(message, history, db, user) {
             })
           }
         );
+        const data = await res.json().catch(() => ({}));
         if (res.ok) {
-          const data = await res.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return { reply: text.trim(), actions: [], mode: 'gemini' };
+          if (text) return { result: { reply: text.trim(), actions: [], mode: 'gemini', model }, reason: null };
+          lastReason = `${model}: empty_response`;
+        } else {
+          const errMsg = data?.error?.message || `HTTP ${res.status}`;
+          lastReason = `${model}: ${errMsg}`;
         }
       }
+      console.error('Gemini fallback reason:', lastReason);
     }
 
     if (openaiKey) {
@@ -358,13 +369,14 @@ async function tryExternalLLM(message, history, db, user) {
       if (res.ok) {
         const data = await res.json();
         const text = data?.choices?.[0]?.message?.content;
-        if (text) return { reply: text.trim(), actions: [], mode: 'openai' };
+        if (text) return { result: { reply: text.trim(), actions: [], mode: 'openai' }, reason: null };
       }
     }
-  } catch {
-    // Fall back silently to grounded SoilCare assistant
+  } catch (err) {
+    lastReason = err.message || 'network_error';
+    console.error('External LLM error:', lastReason);
   }
-  return null;
+  return { result: null, reason: lastReason };
 }
 
 async function handleChatMessage({ message, history, user, db }) {
@@ -373,10 +385,11 @@ async function handleChatMessage({ message, history, user, db }) {
     throw new Error('Please type a question for the SoilCare AI Assistant.');
   }
 
-  const llmResult = await tryExternalLLM(clean, history, db, user);
-  if (llmResult) return llmResult;
+  const { result, reason } = await tryExternalLLM(clean, history, db, user);
+  if (result) return result;
 
-  return generateRuleBasedReply(clean, db, user);
+  const fallback = generateRuleBasedReply(clean, db, user);
+  return { ...fallback, fallbackReason: reason };
 }
 
 module.exports = { handleChatMessage, extractSoilParameters };

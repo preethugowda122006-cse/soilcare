@@ -206,7 +206,13 @@ function createRequestHandler(db) {
     try {
       // --- API Routes ---
       if (pathname === '/api/health' && method === 'GET') {
-        return sendJson(res, 200, { ok: true, service: 'soilcare-portal', timestamp: new Date().toISOString() });
+        return sendJson(res, 200, {
+          ok: true,
+          service: 'soilcare-portal',
+          geminiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()),
+          geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+          timestamp: new Date().toISOString()
+        });
       }
 
       if (pathname === '/api/meta' && method === 'GET') {
