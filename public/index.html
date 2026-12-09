@@ -22,14 +22,21 @@
       </button>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="/" data-link>Home</a>
-        <a href="/labs" data-link>Labs &amp; Packages</a>
-        <a href="/calculator" data-link>Soil Calculator</a>
-        <a href="/community" data-link>Community Hub</a>
-        <a href="/guide" data-link>Sampling &amp; Track</a>
+        <a href="/" data-link data-i18n="nav_home">Home</a>
+        <a href="/labs" data-link data-i18n="nav_labs">Labs &amp; Packages</a>
+        <a href="/calculator" data-link data-i18n="nav_calc">Soil Calculator</a>
+        <a href="/community" data-link data-i18n="nav_community">Community Hub</a>
+        <a href="/guide" data-link data-i18n="nav_guide">Sampling &amp; Track</a>
       </nav>
 
-      <div class="nav-actions" id="navActions"></div>
+      <div class="nav-right">
+        <select id="langSwitcher" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="kn">ಕನ್ನಡ</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+        <div class="nav-actions" id="navActions"></div>
+      </div>
     </div>
   </header>
 
@@ -41,19 +48,19 @@
         <a href="/" class="logo footer-logo" data-link>
           <span aria-hidden="true">🌱</span> <span>SoilCare</span>
         </a>
-        <p class="footer-tagline">Empowering farmers through digital soil testing, actionable crop nutrition insights, and a connected district farming community.</p>
+        <p class="footer-tagline" data-i18n="footer_tagline">Empowering farmers through digital soil testing, actionable crop nutrition insights, and a connected district farming community.</p>
       </div>
       <div>
-        <h4>Platform</h4>
+        <h4 data-i18n="footer_platform">Platform</h4>
         <ul>
-          <li><a href="/labs" data-link>Participating Labs</a></li>
-          <li><a href="/calculator" data-link>Fertilizer Calculator</a></li>
-          <li><a href="/community" data-link>District Community</a></li>
-          <li><a href="/guide" data-link>Sample Collection Guide</a></li>
+          <li><a href="/labs" data-link data-i18n="nav_labs">Participating Labs</a></li>
+          <li><a href="/calculator" data-link data-i18n="nav_calc">Fertilizer Calculator</a></li>
+          <li><a href="/community" data-link data-i18n="nav_community">District Community</a></li>
+          <li><a href="/guide" data-link data-i18n="nav_guide">Sample Collection Guide</a></li>
         </ul>
       </div>
       <div>
-        <h4>Support</h4>
+        <h4 data-i18n="footer_support">Support</h4>
         <ul>
           <li>Helpline: +91 800-120-7645</li>
           <li>Email: support@soilcare.org</li>
@@ -63,8 +70,8 @@
       </div>
     </div>
     <div class="container footer-bottom">
-      <p>&copy; 2026 SoilCare. All Rights Reserved.</p>
-      <p class="footer-note">Built for smarter, healthier soil decisions.</p>
+      <p data-i18n="footer_rights">&copy; 2026 SoilCare. All Rights Reserved.</p>
+      <p class="footer-note" data-i18n="footer_note">Built for smarter, healthier soil decisions.</p>
     </div>
   </footer>
 
@@ -73,6 +80,7 @@
     <div class="modal-card" id="modalCard"></div>
   </div>
 
+  <script src="/js/i18n.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/views-public.js"></script>
   <script src="/js/views-community.js"></script>

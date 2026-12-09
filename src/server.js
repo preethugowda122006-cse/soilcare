@@ -484,6 +484,7 @@ function createRequestHandler(db) {
           const result = await handleChatMessage({
             message: body.message,
             history: body.history,
+            language: body.language,
             user,
             db
           });

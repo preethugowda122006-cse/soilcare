@@ -231,4 +231,18 @@ test('Full API lifecycle: auth, password reset, booking, lab publishing, and com
   });
   assert.equal(chatMyReport.status, 200);
   assert.ok(chatMyReport.data.reply.includes(trackingCode));
+
+  const chatKn = await apiFetch(baseUrl, '/api/chat', {
+    method: 'POST',
+    body: { message: 'hello', language: 'kn' }
+  });
+  assert.equal(chatKn.status, 200);
+  assert.ok(chatKn.data.reply.includes('ನಮಸ್ಕಾರ'));
+
+  const chatHi = await apiFetch(baseUrl, '/api/chat', {
+    method: 'POST',
+    body: { message: 'hello', language: 'hi' }
+  });
+  assert.equal(chatHi.status, 200);
+  assert.ok(chatHi.data.reply.includes('नमस्ते'));
 });

@@ -13,6 +13,7 @@ window.SoilChatbot = {
 
   init() {
     if (document.getElementById('soilChatWidget')) return;
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
 
     const wrapper = document.createElement('div');
     wrapper.id = 'soilChatWidget';
@@ -21,8 +22,8 @@ window.SoilChatbot = {
       <div class="chatbot-panel hidden" id="chatbotPanel" aria-label="SoilCare AI Assistant">
         <div class="chatbot-header">
           <div>
-            <strong>🌱 SoilCare AI Assistant</strong>
-            <div style="font-size:0.74rem; opacity:0.9;">Soil Analysis • Lab Finder • Sample Tracker</div>
+            <strong id="chatHeaderTitle">${t('chat_title')}</strong>
+            <div id="chatHeaderSub" style="font-size:0.74rem; opacity:0.9;">${t('chat_subtitle')}</div>
           </div>
           <button type="button" class="chatbot-close" id="chatbotCloseBtn" aria-label="Close AI Assistant">✕</button>
         </div>
@@ -30,28 +31,28 @@ window.SoilChatbot = {
         <div class="chatbot-messages" id="chatbotMessages"></div>
 
         <div class="chatbot-suggestions" id="chatbotSuggestions">
-          <button type="button" class="chip-btn" data-prompt="pH 5.4, N 195, P 9, K 115 for sugarcane 2 acres">Analyze acidic soil</button>
-          <button type="button" class="chip-btn" data-prompt="Track SC-2026-1042">Track SC-2026-1042</button>
-          <button type="button" class="chip-btn" data-prompt="Labs in Mandya">Mandya labs</button>
-          <button type="button" class="chip-btn" data-prompt="How to collect a soil sample?">Sampling steps</button>
+          <button type="button" class="chip-btn" id="chipAcid" data-prompt="pH 5.4, N 195, P 9, K 115 for sugarcane 2 acres">${t('chat_chip_acid')}</button>
+          <button type="button" class="chip-btn" id="chipTrack" data-prompt="Track SC-2026-1042">${t('chat_chip_track')}</button>
+          <button type="button" class="chip-btn" id="chipLabs" data-prompt="Labs in Mandya">${t('chat_chip_labs')}</button>
+          <button type="button" class="chip-btn" id="chipGuide" data-prompt="How to collect a soil sample?">${t('chat_chip_guide')}</button>
         </div>
 
         <form class="chatbot-form" id="chatbotForm">
-          <input id="chatbotInput" class="input" type="text" placeholder="Ask about soil pH, NPK, labs, or tracking ID..." autocomplete="off" required />
-          <button type="submit" class="btn btn-primary btn-sm">Send</button>
+          <input id="chatbotInput" class="input" type="text" placeholder="${t('chat_placeholder')}" autocomplete="off" required />
+          <button type="submit" class="btn btn-primary btn-sm" id="chatSendBtn">${t('chat_send')}</button>
         </form>
       </div>
 
       <button type="button" class="chatbot-fab" id="chatbotToggleBtn" aria-label="Open SoilCare AI Assistant">
         <span>🤖</span>
-        <span>Ask SoilCare AI</span>
+        <span id="chatFabLabel">${t('chat_fab')}</span>
       </button>
     `;
     document.body.appendChild(wrapper);
 
     this.appendBotMessage(
-      'Hi! I am the **SoilCare AI Assistant** 🌱. Ask me about your soil pH/NPK readings, fertilizer dosages, district labs, sampling steps, or sample tracking IDs.',
-      [{ label: 'Open Calculator', href: '/calculator' }]
+      t('chat_welcome'),
+      [{ label: t('nav_calc'), href: '/calculator' }]
     );
 
     const panel = document.getElementById('chatbotPanel');
@@ -82,6 +83,20 @@ window.SoilChatbot = {
       input.value = '';
       this.sendMessage(text);
     });
+  },
+
+  refreshLanguage() {
+    if (!document.getElementById('soilChatWidget') || !window.SoilI18n) return;
+    const t = (k) => window.SoilI18n.t(k);
+    document.getElementById('chatHeaderTitle').textContent = t('chat_title');
+    document.getElementById('chatHeaderSub').textContent = t('chat_subtitle');
+    document.getElementById('chipAcid').textContent = t('chat_chip_acid');
+    document.getElementById('chipTrack').textContent = t('chat_chip_track');
+    document.getElementById('chipLabs').textContent = t('chat_chip_labs');
+    document.getElementById('chipGuide').textContent = t('chat_chip_guide');
+    document.getElementById('chatbotInput').placeholder = t('chat_placeholder');
+    document.getElementById('chatSendBtn').textContent = t('chat_send');
+    document.getElementById('chatFabLabel').textContent = t('chat_fab');
   },
 
   appendUserMessage(text) {
@@ -134,7 +149,8 @@ window.SoilChatbot = {
     try {
       const data = await SoilApi.post('/api/chat', {
         message: text,
-        history: this.history.slice(-8)
+        history: this.history.slice(-8),
+        language: window.SoilI18n ? window.SoilI18n.currentLang : 'en'
       });
       typing.remove();
       this.history.push({ role: 'assistant', text: data.reply });

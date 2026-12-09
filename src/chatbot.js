@@ -108,7 +108,13 @@ function buildLiveContext(db, user, message) {
   return { labs, districtStats, trackedSample, userContext };
 }
 
-function generateRuleBasedReply(message, db, user) {
+function getLanguageName(code) {
+  if (code === 'kn') return 'Kannada (ಕನ್ನಡ)';
+  if (code === 'hi') return 'Hindi (हिन्दी)';
+  return 'English';
+}
+
+function generateRuleBasedReply(message, db, user, language = 'en') {
   const lower = message.toLowerCase().trim();
   const ctx = buildLiveContext(db, user, message);
   const actions = [];
@@ -264,6 +270,28 @@ function generateRuleBasedReply(message, db, user) {
   }
 
   // Default helpful greeting / capabilities
+  if (language === 'kn') {
+    return {
+      reply: 'ನಮಸ್ಕಾರ! ನಾನು **SoilCare AI ಸಹಾಯಕ** 🌱. ನಾನು ನಿಮಗೆ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ:\n• **ಮಣ್ಣು ವಿಶ್ಲೇಷಣೆ:** ಉದಾ. _"pH 5.4, N 195, P 9, K 115 for sugarcane 2 acres"_\n• **ಮಾದರಿ ಟ್ರ್ಯಾಕ್:** ಉದಾ. _"Track SC-2026-1042"_\n• **ಜಿಲ್ಲಾ ಲ್ಯಾಬ್‌ಗಳು & ದರ:** ಉದಾ. _"Labs in Mandya"_\n\nಇಂದು ನಿಮಗೆ ಏನು ಸಹಾಯ ಬೇಕು?',
+      actions: [
+        { label: 'ಮಣ್ಣಿನ ಕ್ಯಾಲ್ಕುಲೇಟರ್', href: '/calculator' },
+        { label: 'ಪ್ರಯೋಗಾಲಯಗಳು', href: '/labs' },
+        { label: 'ರೈತ ಸಮುದಾಯ', href: '/community' }
+      ],
+      mode: 'soilcare-grounded'
+    };
+  }
+  if (language === 'hi') {
+    return {
+      reply: 'नमस्ते! मैं **SoilCare AI सहायक** 🌱 हूँ। मैं आपकी मदद कर सकता हूँ:\n• **मिट्टी विश्लेषण:** जैसे _"pH 5.4, N 195, P 9, K 115 for sugarcane 2 acres"_\n• **सैंपल ट्रैक:** जैसे _"Track SC-2026-1042"_\n• **जिला लैब और शुल्क:** जैसे _"Labs in Mandya"_\n\nआज आपको क्या सहायता चाहिए?',
+      actions: [
+        { label: 'मृदा कैलकुलेटर', href: '/calculator' },
+        { label: 'प्रयोगशालाएं', href: '/labs' },
+        { label: 'किसान समुदाय', href: '/community' }
+      ],
+      mode: 'soilcare-grounded'
+    };
+  }
   return {
     reply: 'Hi! I am the **SoilCare AI Assistant** 🌱. I can help you with:\n• **Analyze soil readings:** e.g. _"pH 5.4, N 195, P 9, K 115 for sugarcane 2 acres"_\n• **Track samples:** e.g. _"Track SC-2026-1042"_\n• **Find district labs & pricing:** e.g. _"Labs in Mandya"_\n• **District soil trends & sampling guide**\n\nWhat would you like help with today?',
     actions: [
@@ -275,7 +303,7 @@ function generateRuleBasedReply(message, db, user) {
   };
 }
 
-async function tryExternalLLM(message, history, db, user) {
+async function tryExternalLLM(message, history, db, user, language = 'en') {
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
   const openaiKey = (process.env.OPENAI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
   if (!geminiKey && !openaiKey) return { result: null, reason: 'missing_key' };
@@ -296,9 +324,11 @@ async function tryExternalLLM(message, history, db, user) {
     boron: extracted.boron
   }) : null;
 
+  const langName = getLanguageName(language);
   const systemPrompt = [
     'You are the SoilCare AI Assistant, a helpful agronomy and portal guide for SoilCare.',
-    'Keep answers concise, practical, and tailored to farmers. Never invent bookings or lab numbers.',
+    `Always respond in ${langName} using clear, practical, farmer-friendly wording.`,
+    'Keep answers concise and never invent bookings or lab numbers.',
     `Live Labs: ${JSON.stringify(ctx.labs)}`,
     `District Soil Stats: ${JSON.stringify(ctx.districtStats)}`,
     ctx.trackedSample ? `Tracked Sample: ${JSON.stringify(ctx.trackedSample)}` : '',
@@ -379,16 +409,17 @@ async function tryExternalLLM(message, history, db, user) {
   return { result: null, reason: lastReason };
 }
 
-async function handleChatMessage({ message, history, user, db }) {
+async function handleChatMessage({ message, history, language, user, db }) {
   const clean = String(message || '').trim();
   if (!clean) {
     throw new Error('Please type a question for the SoilCare AI Assistant.');
   }
 
-  const { result, reason } = await tryExternalLLM(clean, history, db, user);
+  const lang = ['en', 'kn', 'hi'].includes(language) ? language : 'en';
+  const { result, reason } = await tryExternalLLM(clean, history, db, user, lang);
   if (result) return result;
 
-  const fallback = generateRuleBasedReply(clean, db, user);
+  const fallback = generateRuleBasedReply(clean, db, user, lang);
   return { ...fallback, fallbackReason: reason };
 }
 

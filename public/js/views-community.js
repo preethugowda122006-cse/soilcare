@@ -2,11 +2,12 @@
 
 window.SoilViewsCommunity = {
   async renderCommunity(app, ctx) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     app.innerHTML = `
       <section class="page-hero">
         <div class="container">
-          <h1>District Soil Community Hub</h1>
-          <p>Learn from peer farmers and verified lab agronomists in your district, and monitor anonymized local soil health trends.</p>
+          <h1>${ctx.esc(t('comm_title'))}</h1>
+          <p>${ctx.esc(t('comm_sub'))}</p>
         </div>
       </section>
 

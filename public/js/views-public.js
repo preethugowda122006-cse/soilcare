@@ -2,54 +2,53 @@
 
 window.SoilViewsPublic = {
   renderHome(app, ctx) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     app.innerHTML = `
       <section class="hero">
         <div class="container hero-grid">
           <div>
-            <span class="eyebrow">SMART AGRICULTURE • HEALTHY SOIL</span>
-            <h1>Know Your Soil. Grow Better.</h1>
-            <p class="hero-sub">
-              Book soil testing appointments online, track sample progress in real time, convert lab numbers into exact fertilizer plans, and learn from farmers and agronomists in your district.
-            </p>
+            <span class="eyebrow">${ctx.esc(t('hero_eyebrow'))}</span>
+            <h1>${ctx.esc(t('hero_title'))}</h1>
+            <p class="hero-sub">${ctx.esc(t('hero_sub'))}</p>
             <div class="hero-ctas">
               <a href="${ctx.user ? '/dashboard' : '/register'}" class="btn btn-primary" data-link>
-                ${ctx.user ? 'Open My Dashboard →' : 'Get Started →'}
+                ${ctx.esc(ctx.user ? t('hero_cta_dash') : t('hero_cta_start'))}
               </a>
-              <a href="/labs" class="btn btn-outline" data-link>Explore Labs &amp; Packages</a>
-              <a href="/calculator" class="btn btn-soft" data-link>Try Soil Calculator</a>
+              <a href="/labs" class="btn btn-outline" data-link>${ctx.esc(t('hero_cta_labs'))}</a>
+              <a href="/calculator" class="btn btn-soft" data-link>${ctx.esc(t('hero_cta_calc'))}</a>
             </div>
             <div class="hero-badges">
-              <div class="hero-badge"><strong>Easy</strong>Online Slot Booking</div>
-              <div class="hero-badge"><strong>Actionable</strong>NPK &amp; Lime Plans</div>
-              <div class="hero-badge"><strong>Connected</strong>District Community</div>
+              <div class="hero-badge"><strong>${ctx.esc(t('badge_easy'))}</strong>${ctx.esc(t('badge_easy_sub'))}</div>
+              <div class="hero-badge"><strong>${ctx.esc(t('badge_action'))}</strong>${ctx.esc(t('badge_action_sub'))}</div>
+              <div class="hero-badge"><strong>${ctx.esc(t('badge_conn'))}</strong>${ctx.esc(t('badge_conn_sub'))}</div>
             </div>
           </div>
 
           <div class="hero-card">
             <div class="hero-card-header">
               <div>
-                <h3>🌾 Healthy Soil Hub</h3>
-                <p class="muted" style="font-size:0.86rem;">Preview tools before creating an account</p>
+                <h3>${ctx.esc(t('hub_title'))}</h3>
+                <p class="muted" style="font-size:0.86rem;">${ctx.esc(t('hub_sub'))}</p>
               </div>
-              <span class="badge badge-optimal">Live Portal</span>
+              <span class="badge badge-optimal">${ctx.esc(t('hub_live'))}</span>
             </div>
 
             <div class="grid-2" style="gap:10px;">
               <a href="/labs" class="card card-hover" style="padding:14px;" data-link>
-                <strong>🧪 4 District Labs</strong>
-                <div class="muted" style="font-size:0.8rem;">Compare test prices &amp; turnaround</div>
+                <strong>${ctx.esc(t('hub_labs'))}</strong>
+                <div class="muted" style="font-size:0.8rem;">${ctx.esc(t('hub_labs_sub'))}</div>
               </a>
               <a href="/community" class="card card-hover" style="padding:14px;" data-link>
-                <strong>💬 District Q&amp;A</strong>
-                <div class="muted" style="font-size:0.8rem;">Verified lab staff advice</div>
+                <strong>${ctx.esc(t('hub_qa'))}</strong>
+                <div class="muted" style="font-size:0.8rem;">${ctx.esc(t('hub_qa_sub'))}</div>
               </a>
             </div>
 
             <div class="quick-track-box">
-              <label for="heroTrackInput" style="font-size:0.84rem; font-weight:600;">Track Sample Status (try <code>SC-2026-1042</code>)</label>
+              <label for="heroTrackInput" style="font-size:0.84rem; font-weight:600;">${ctx.esc(t('track_label'))}</label>
               <form class="quick-track-form" id="heroTrackForm">
-                <input id="heroTrackInput" class="input" type="text" placeholder="Enter Tracking ID (e.g. SC-2026-1042)" value="SC-2026-1042" />
-                <button type="submit" class="btn btn-primary btn-sm">Track</button>
+                <input id="heroTrackInput" class="input" type="text" placeholder="${ctx.esc(t('track_placeholder'))}" value="SC-2026-1042" />
+                <button type="submit" class="btn btn-primary btn-sm">${ctx.esc(t('track_btn'))}</button>
               </form>
               <div id="heroTrackResult" class="mt-1"></div>
             </div>
@@ -60,28 +59,28 @@ window.SoilViewsPublic = {
       <section class="section section-white" id="services">
         <div class="container">
           <div class="section-header">
-            <span class="eyebrow">OUR SERVICES</span>
-            <h2>Everything You Need in One Place</h2>
-            <p>From soil sample collection to crop-specific fertilizer guidance and community support.</p>
+            <span class="eyebrow">${ctx.esc(t('svc_eyebrow'))}</span>
+            <h2>${ctx.esc(t('svc_title'))}</h2>
+            <p>${ctx.esc(t('svc_sub'))}</p>
           </div>
           <div class="grid-3">
             <div class="card card-hover">
               <div class="service-icon">📅</div>
-              <h3>Online Lab Booking</h3>
-              <p class="muted mt-1">Browse NABL &amp; state-approved district labs, compare packages transparently, and reserve your testing slot in under a minute.</p>
-              <a href="/labs" class="btn btn-soft btn-sm mt-2" data-link>Browse Labs →</a>
+              <h3>${ctx.esc(t('svc_1_title'))}</h3>
+              <p class="muted mt-1">${ctx.esc(t('svc_1_desc'))}</p>
+              <a href="/labs" class="btn btn-soft btn-sm mt-2" data-link>${ctx.esc(t('svc_1_cta'))}</a>
             </div>
             <div class="card card-hover">
               <div class="service-icon">📊</div>
-              <h3>Interactive Soil Reports</h3>
-              <p class="muted mt-1">Inspect visual N-P-K, pH, EC, and micronutrient gauges with automatic Urea, DAP, MOP, and Lime/Gypsum calculations.</p>
-              <a href="/calculator" class="btn btn-soft btn-sm mt-2" data-link>Open Analyzer →</a>
+              <h3>${ctx.esc(t('svc_2_title'))}</h3>
+              <p class="muted mt-1">${ctx.esc(t('svc_2_desc'))}</p>
+              <a href="/calculator" class="btn btn-soft btn-sm mt-2" data-link>${ctx.esc(t('svc_2_cta'))}</a>
             </div>
             <div class="card card-hover">
               <div class="service-icon">🌱</div>
-              <h3>District Soil Community</h3>
-              <p class="muted mt-1">See anonymized soil health trends in your district and ask questions answered by peer farmers and lab agronomists.</p>
-              <a href="/community" class="btn btn-soft btn-sm mt-2" data-link>Join Discussions →</a>
+              <h3>${ctx.esc(t('svc_3_title'))}</h3>
+              <p class="muted mt-1">${ctx.esc(t('svc_3_desc'))}</p>
+              <a href="/community" class="btn btn-soft btn-sm mt-2" data-link>${ctx.esc(t('svc_3_cta'))}</a>
             </div>
           </div>
         </div>
@@ -90,39 +89,39 @@ window.SoilViewsPublic = {
       <section class="section" id="process">
         <div class="container">
           <div class="section-header">
-            <span class="eyebrow">SIMPLE PROCESS</span>
-            <h2>How SoilCare Works</h2>
-            <p>Four clear steps from your field to an actionable crop nutrition plan.</p>
+            <span class="eyebrow">${ctx.esc(t('proc_eyebrow'))}</span>
+            <h2>${ctx.esc(t('proc_title'))}</h2>
+            <p>${ctx.esc(t('proc_sub'))}</p>
           </div>
           <div class="grid-4">
             <div class="card">
               <div class="step-num">01</div>
-              <h4>Register &amp; Select Lab</h4>
-              <p class="muted" style="font-size:0.88rem;">Pick a nearby district lab and test package with transparent pricing.</p>
+              <h4>${ctx.esc(t('proc_1_t'))}</h4>
+              <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('proc_1_d'))}</p>
             </div>
             <div class="card">
               <div class="step-num">02</div>
-              <h4>Collect Clean Sample</h4>
-              <p class="muted" style="font-size:0.88rem;">Follow our crop-depth sampling guide so your lab numbers are accurate.</p>
+              <h4>${ctx.esc(t('proc_2_t'))}</h4>
+              <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('proc_2_d'))}</p>
             </div>
             <div class="card">
               <div class="step-num">03</div>
-              <h4>Track Testing Live</h4>
-              <p class="muted" style="font-size:0.88rem;">Monitor Booked → Received → Testing → Published status using your Tracking ID.</p>
+              <h4>${ctx.esc(t('proc_3_t'))}</h4>
+              <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('proc_3_d'))}</p>
             </div>
             <div class="card">
               <div class="step-num">04</div>
-              <h4>Apply Smart Dosage</h4>
-              <p class="muted" style="font-size:0.88rem;">Download your Soil Health Card and get exact fertilizer doses per acre.</p>
+              <h4>${ctx.esc(t('proc_4_t'))}</h4>
+              <p class="muted" style="font-size:0.88rem;">${ctx.esc(t('proc_4_d'))}</p>
             </div>
           </div>
 
           <div class="card mt-3" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; background:var(--primary-light); border-color:#b7dec3;">
             <div>
-              <h3>Want to preview a real Soil Health Report?</h3>
-              <p class="muted" style="font-size:0.9rem;">Inspect a complete sample report with nutrient gauges and crop dosage advice without signing in.</p>
+              <h3>${ctx.esc(t('sample_banner_t'))}</h3>
+              <p class="muted" style="font-size:0.9rem;">${ctx.esc(t('sample_banner_d'))}</p>
             </div>
-            <button class="btn btn-primary" id="previewSampleReportBtn">View Sample Digital Report</button>
+            <button class="btn btn-primary" id="previewSampleReportBtn">${ctx.esc(t('sample_banner_btn'))}</button>
           </div>
         </div>
       </section>
@@ -175,11 +174,12 @@ window.SoilViewsPublic = {
   },
 
   async renderLabs(app, ctx) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     app.innerHTML = `
       <section class="page-hero">
         <div class="container">
-          <h1>Participating Soil Testing Labs</h1>
-          <p>Compare accredited laboratories across districts, check test packages &amp; fees, and book your testing slot directly.</p>
+          <h1>${ctx.esc(t('labs_title'))}</h1>
+          <p>${ctx.esc(t('labs_sub'))}</p>
         </div>
       </section>
       <section class="container">
@@ -289,11 +289,12 @@ window.SoilViewsPublic = {
       // fallback list already set
     }
 
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     app.innerHTML = `
       <section class="page-hero">
         <div class="container">
-          <h1>Soil Report Analyzer &amp; Fertilizer Calculator</h1>
-          <p>Enter values from any soil test report to visualize nutrient health and calculate exact Urea, DAP, MOP, Compost, and Lime/Gypsum doses for your crop.</p>
+          <h1>${ctx.esc(t('calc_title'))}</h1>
+          <p>${ctx.esc(t('calc_sub'))}</p>
         </div>
       </section>
       <section class="container">
@@ -483,11 +484,12 @@ window.SoilViewsPublic = {
   },
 
   renderGuide(app, ctx) {
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     app.innerHTML = `
       <section class="page-hero">
         <div class="container">
-          <h1>Sample Collection Guide &amp; Live Tracker</h1>
-          <p>Accurate lab results start in the field. Follow these 5 steps before dropping off your sample, and track any booking anytime.</p>
+          <h1>${ctx.esc(t('guide_title'))}</h1>
+          <p>${ctx.esc(t('guide_sub'))}</p>
         </div>
       </section>
       <section class="container">

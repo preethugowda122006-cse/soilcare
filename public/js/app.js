@@ -40,12 +40,13 @@ window.SoilApp = {
 
   renderNavActions() {
     const el = document.getElementById('navActions');
+    const t = (k) => (window.SoilI18n ? window.SoilI18n.t(k) : k);
     if (this.user) {
       const dashHref = this.user.role === 'lab_staff' ? '/lab-portal' : '/dashboard';
-      const dashLabel = this.user.role === 'lab_staff' ? 'Lab Portal' : 'Dashboard';
+      const dashLabel = this.user.role === 'lab_staff' ? t('btn_lab_portal') : t('btn_dashboard');
       el.innerHTML = `
         <a href="${dashHref}" class="btn btn-primary btn-sm" data-link>${dashLabel}</a>
-        <button class="btn btn-soft btn-sm" id="logoutBtn">Logout</button>
+        <button class="btn btn-soft btn-sm" id="logoutBtn">${t('btn_logout')}</button>
       `;
       document.getElementById('logoutBtn').addEventListener('click', async () => {
         await SoilApi.post('/api/auth/logout');
@@ -55,8 +56,8 @@ window.SoilApp = {
       });
     } else {
       el.innerHTML = `
-        <a href="/login" class="btn btn-outline btn-sm" data-link>Login</a>
-        <a href="/register" class="btn btn-primary btn-sm" data-link>Register</a>
+        <a href="/login" class="btn btn-outline btn-sm" data-link>${t('btn_login')}</a>
+        <a href="/register" class="btn btn-primary btn-sm" data-link>${t('btn_register')}</a>
       `;
     }
   },
@@ -148,6 +149,15 @@ window.SoilApp = {
     });
 
     window.addEventListener('popstate', () => this.renderRoute());
+
+    const langSel = document.getElementById('langSwitcher');
+    if (langSel && window.SoilI18n) {
+      langSel.value = window.SoilI18n.currentLang;
+      langSel.addEventListener('change', (e) => {
+        window.SoilI18n.setLang(e.target.value);
+      });
+      window.SoilI18n.applyStaticTranslations();
+    }
 
     try {
       const { user } = await SoilApi.get('/api/auth/me');
