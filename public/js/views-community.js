@@ -46,6 +46,19 @@ window.SoilViewsCommunity = {
       </section>
     `;
 
+    let allDistricts = ['Mandya', 'Mysuru', 'Hassan', 'Tumakuru'];
+    try {
+      const labsMeta = await SoilApi.get('/api/labs');
+      if (labsMeta.districts && labsMeta.districts.length) {
+        allDistricts = labsMeta.districts;
+      }
+    } catch {
+      // use fallback list
+    }
+    const distSelect = document.getElementById('commDistrict');
+    distSelect.innerHTML = '<option value="All">All Districts</option>' +
+      allDistricts.map((d) => `<option value="${ctx.esc(d)}">${ctx.esc(d)}</option>`).join('');
+
     const loadPosts = async () => {
       const q = document.getElementById('commSearch').value.trim();
       const district = document.getElementById('commDistrict').value;
@@ -230,10 +243,7 @@ window.SoilViewsCommunity = {
             <div class="form-group">
               <label for="postDistrict">District</label>
               <select id="postDistrict" name="district" class="input">
-                <option value="Mandya" ${ctx.user.district === 'Mandya' ? 'selected' : ''}>Mandya</option>
-                <option value="Mysuru" ${ctx.user.district === 'Mysuru' ? 'selected' : ''}>Mysuru</option>
-                <option value="Hassan" ${ctx.user.district === 'Hassan' ? 'selected' : ''}>Hassan</option>
-                <option value="Tumakuru" ${ctx.user.district === 'Tumakuru' ? 'selected' : ''}>Tumakuru</option>
+                ${allDistricts.map((d) => `<option value="${ctx.esc(d)}" ${ctx.user.district === d ? 'selected' : ''}>${ctx.esc(d)}</option>`).join('')}
               </select>
             </div>
             <div class="form-group">

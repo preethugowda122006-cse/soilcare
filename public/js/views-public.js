@@ -185,6 +185,10 @@ window.SoilViewsPublic = {
       <section class="container">
         <div class="toolbar">
           <div class="toolbar-filters">
+            <input id="labSearchInput" class="input" type="search" placeholder="Search lab, district, or city..." />
+            <select id="labStateFilter" class="input" aria-label="Filter labs by state">
+              <option value="All">All States (India)</option>
+            </select>
             <select id="labDistrictFilter" class="input" aria-label="Filter labs by district">
               <option value="All">All Districts</option>
             </select>
@@ -196,7 +200,7 @@ window.SoilViewsPublic = {
         <div class="card map-card">
           <div class="map-header">
             <h3 style="font-size:1.05rem;">🗺️ ${ctx.esc(t('map_title'))}</h3>
-            <span id="nearestStatusBadge" class="badge badge-tag">4 Districts Mapped</span>
+            <span id="nearestStatusBadge" class="badge badge-tag">Loading labs...</span>
           </div>
           <div id="labsMap" aria-label="Interactive soil laboratories map"></div>
           <div class="map-legend">
@@ -214,13 +218,29 @@ window.SoilViewsPublic = {
 
     try {
       const data = await SoilApi.get('/api/labs');
+      const stateSelect = document.getElementById('labStateFilter');
       const select = document.getElementById('labDistrictFilter');
-      data.districts.forEach((d) => {
+      const searchInput = document.getElementById('labSearchInput');
+
+      (data.states || []).forEach((s) => {
         const opt = document.createElement('option');
-        opt.value = d;
-        opt.textContent = d;
-        select.appendChild(opt);
+        opt.value = s;
+        opt.textContent = s;
+        stateSelect.appendChild(opt);
       });
+
+      const populateDistricts = (districts) => {
+        const prev = select.value;
+        select.innerHTML = '<option value="All">All Districts</option>';
+        districts.forEach((d) => {
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = d;
+          select.appendChild(opt);
+        });
+        if (districts.includes(prev)) select.value = prev;
+      };
+      populateDistricts(data.districts);
 
       const insightByDistrict = Object.fromEntries((data.districtInsights || []).map((d) => [d.district, d]));
       let userCoords = null;
@@ -330,9 +350,16 @@ window.SoilViewsPublic = {
 
         updateMap(list);
 
+        const badge = document.getElementById('nearestStatusBadge');
+        if (badge) {
+          badge.textContent = userCoords
+            ? `${list.length} Labs (Sorted Nearest)`
+            : `${list.length} Labs Mapped`;
+        }
+
         const grid = document.getElementById('labsGrid');
         if (!list.length) {
-          grid.innerHTML = '<div class="card">No laboratories found for the selected district.</div>';
+          grid.innerHTML = '<div class="card">No laboratories found for the selected filter.</div>';
           return;
         }
         grid.innerHTML = list.map((lab) => {
@@ -342,7 +369,7 @@ window.SoilViewsPublic = {
             <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
               <div>
                 <h3>${ctx.esc(lab.name)}</h3>
-                <div class="muted" style="font-size:0.86rem;">📍 ${ctx.esc(lab.address)} (${ctx.esc(lab.district)})</div>
+                <div class="muted" style="font-size:0.86rem;">📍 ${ctx.esc(lab.address)} (${ctx.esc(lab.district)}, ${ctx.esc(lab.state)})</div>
               </div>
               <span class="badge badge-optimal">${lab.turnaroundDays}d Turnaround</span>
             </div>
@@ -404,11 +431,23 @@ window.SoilViewsPublic = {
       let activeLabs = data.labs;
       renderCards(activeLabs);
 
-      select.addEventListener('change', async () => {
-        const res = await SoilApi.get(`/api/labs?district=${encodeURIComponent(select.value)}`);
+      const applyFilters = async () => {
+        const params = new URLSearchParams();
+        if (stateSelect.value && stateSelect.value !== 'All') params.set('state', stateSelect.value);
+        if (select.value && select.value !== 'All') params.set('district', select.value);
+        if (searchInput.value.trim()) params.set('q', searchInput.value.trim());
+        const res = await SoilApi.get(`/api/labs?${params.toString()}`);
+        populateDistricts(res.districts);
         activeLabs = res.labs;
         renderCards(activeLabs);
+      };
+
+      stateSelect.addEventListener('change', () => {
+        select.value = 'All';
+        applyFilters();
       });
+      select.addEventListener('change', applyFilters);
+      searchInput.addEventListener('input', applyFilters);
 
       document.getElementById('findNearestLabBtn').addEventListener('click', () => {
         if (!navigator.geolocation) {

@@ -125,6 +125,12 @@ window.SoilViewsPortals = {
       </div>
     `;
 
+    SoilApi.get('/api/labs').then((res) => {
+      const sel = document.getElementById('regDistrict');
+      if (!sel || !res.districts || !res.districts.length) return;
+      sel.innerHTML = res.districts.map((d) => `<option value="${ctx.esc(d)}">${ctx.esc(d)}</option>`).join('');
+    }).catch(() => {});
+
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.target).entries());

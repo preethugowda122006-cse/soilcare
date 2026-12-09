@@ -114,6 +114,7 @@ function formatLabRow(row) {
     id: row.id,
     name: row.name,
     district: row.district,
+    state: row.state || 'Karnataka',
     address: row.address,
     phone: row.phone,
     accreditation: row.accreditation,
@@ -333,14 +334,33 @@ function createRequestHandler(db) {
       }
 
       if (pathname === '/api/labs' && method === 'GET') {
+        const state = url.searchParams.get('state');
         const district = url.searchParams.get('district');
-        const rows = district && district !== 'All'
-          ? db.prepare('SELECT * FROM labs WHERE district = ? ORDER BY name ASC').all(district)
-          : db.prepare('SELECT * FROM labs ORDER BY district ASC, name ASC').all();
+        const q = (url.searchParams.get('q') || '').trim().toLowerCase();
 
-        const districts = db.prepare('SELECT DISTINCT district FROM labs ORDER BY district ASC').all().map((r) => r.district);
+        const allRows = db.prepare(`
+          SELECT * FROM labs
+          ORDER BY CASE WHEN state = 'Karnataka' THEN 0 ELSE 1 END, state ASC, district ASC, name ASC
+        `).all();
+
+        const filtered = allRows.filter((r) => {
+          if (state && state !== 'All' && r.state !== state) return false;
+          if (district && district !== 'All' && r.district !== district) return false;
+          if (q) {
+            const hay = `${r.name} ${r.district} ${r.state} ${r.address} ${r.accreditation}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const states = Array.from(new Set(allRows.map((r) => r.state)));
+        const districts = Array.from(new Set(
+          (state && state !== 'All' ? allRows.filter((r) => r.state === state) : allRows).map((r) => r.district)
+        ));
+
         return sendJson(res, 200, {
-          labs: rows.map(formatLabRow),
+          labs: filtered.map(formatLabRow),
+          states,
           districts,
           districtInsights: computeDistrictInsights(db)
         });

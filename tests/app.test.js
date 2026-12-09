@@ -63,10 +63,16 @@ test('Full API lifecycle: auth, password reset, booking, lab publishing, and com
   // 1. Public labs & sample report
   const labsRes = await apiFetch(baseUrl, '/api/labs');
   assert.equal(labsRes.status, 200);
-  assert.ok(labsRes.data.labs.length >= 4);
+  assert.ok(labsRes.data.labs.length >= 38);
+  assert.ok(labsRes.data.states.includes('Karnataka'));
   assert.ok(typeof labsRes.data.labs[0].lat === 'number');
   assert.ok(typeof labsRes.data.labs[0].lng === 'number');
   assert.ok(Array.isArray(labsRes.data.districtInsights));
+
+  const kaLabs = await apiFetch(baseUrl, '/api/labs?state=Karnataka');
+  assert.equal(kaLabs.status, 200);
+  assert.ok(kaLabs.data.labs.length >= 28);
+  assert.ok(kaLabs.data.labs.every((l) => l.state === 'Karnataka'));
 
   const sampleRep = await apiFetch(baseUrl, '/api/reports/sample');
   assert.equal(sampleRep.status, 200);
