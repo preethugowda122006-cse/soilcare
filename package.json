@@ -1,0 +1,13 @@
+{
+  "name": "soilcare-community-portal",
+  "version": "2.0.0",
+  "description": "SoilCare: Upgraded Soil Testing Portal with Lab Directory, Sample Tracker, Soil Report Analyzer, Fertilizer Calculator, Lab Portal, and District Soil Community Hub.",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/app.test.js"
+  }
+}

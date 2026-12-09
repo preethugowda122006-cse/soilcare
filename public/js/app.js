@@ -1,0 +1,163 @@
+'use strict';
+
+window.SoilApp = {
+  user: null,
+
+  esc(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
+  toast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  },
+
+  openModal(html) {
+    const backdrop = document.getElementById('modalBackdrop');
+    const card = document.getElementById('modalCard');
+    card.innerHTML = html;
+    backdrop.classList.remove('hidden');
+  },
+
+  closeModal() {
+    document.getElementById('modalBackdrop').classList.add('hidden');
+    document.getElementById('modalCard').innerHTML = '';
+  },
+
+  setUser(user) {
+    this.user = user;
+    this.renderNavActions();
+  },
+
+  renderNavActions() {
+    const el = document.getElementById('navActions');
+    if (this.user) {
+      const dashHref = this.user.role === 'lab_staff' ? '/lab-portal' : '/dashboard';
+      const dashLabel = this.user.role === 'lab_staff' ? 'Lab Portal' : 'Dashboard';
+      el.innerHTML = `
+        <a href="${dashHref}" class="btn btn-primary btn-sm" data-link>${dashLabel}</a>
+        <button class="btn btn-soft btn-sm" id="logoutBtn">Logout</button>
+      `;
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await SoilApi.post('/api/auth/logout');
+        this.setUser(null);
+        this.toast('Logged out.');
+        this.navigate('/');
+      });
+    } else {
+      el.innerHTML = `
+        <a href="/login" class="btn btn-outline btn-sm" data-link>Login</a>
+        <a href="/register" class="btn btn-primary btn-sm" data-link>Register</a>
+      `;
+    }
+  },
+
+  navigate(path) {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    this.renderRoute();
+  },
+
+  renderRoute() {
+    const path = window.location.pathname;
+    const app = document.getElementById('app');
+
+    // Close mobile nav & highlight active link
+    document.getElementById('navLinks').classList.remove('open');
+    document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('#navLinks a').forEach((a) => {
+      a.classList.toggle('active', a.getAttribute('href') === path);
+    });
+
+    const ctx = {
+      user: this.user,
+      esc: this.esc,
+      toast: this.toast.bind(this),
+      openModal: this.openModal.bind(this),
+      closeModal: this.closeModal.bind(this),
+      setUser: this.setUser.bind(this),
+      navigate: this.navigate.bind(this)
+    };
+
+    window.scrollTo(0, 0);
+
+    if (path === '/' || path === '') {
+      return window.SoilViewsPublic.renderHome(app, ctx);
+    }
+    if (path === '/labs') {
+      return window.SoilViewsPublic.renderLabs(app, ctx);
+    }
+    if (path === '/calculator') {
+      return window.SoilViewsPublic.renderCalculator(app, ctx);
+    }
+    if (path === '/guide') {
+      return window.SoilViewsPublic.renderGuide(app, ctx);
+    }
+    if (path === '/community') {
+      return window.SoilViewsCommunity.renderCommunity(app, ctx);
+    }
+    if (path === '/login') {
+      return window.SoilViewsPortals.renderLogin(app, ctx);
+    }
+    if (path === '/register') {
+      return window.SoilViewsPortals.renderRegister(app, ctx);
+    }
+    if (path === '/forgot-password') {
+      return window.SoilViewsPortals.renderForgotPassword(app, ctx);
+    }
+    if (path === '/dashboard') {
+      return window.SoilViewsPortals.renderDashboard(app, ctx);
+    }
+    if (path === '/lab-portal') {
+      return window.SoilViewsPortals.renderLabPortal(app, ctx);
+    }
+
+    return window.SoilViewsPublic.renderHome(app, ctx);
+  },
+
+  async init() {
+    // Intercept internal [data-link] clicks
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[data-link]');
+      if (link) {
+        e.preventDefault();
+        this.navigate(link.getAttribute('href'));
+      }
+    });
+
+    document.getElementById('navToggle').addEventListener('click', () => {
+      const nav = document.getElementById('navLinks');
+      const open = nav.classList.toggle('open');
+      document.getElementById('navToggle').setAttribute('aria-expanded', String(open));
+    });
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') {
+        this.closeModal();
+      }
+    });
+
+    window.addEventListener('popstate', () => this.renderRoute());
+
+    try {
+      const { user } = await SoilApi.get('/api/auth/me');
+      this.setUser(user);
+    } catch {
+      this.setUser(null);
+    }
+
+    this.renderRoute();
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => window.SoilApp.init());

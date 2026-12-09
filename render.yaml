@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: soilcare-portal
+    runtime: node
+    plan: free
+    buildCommand: "node -v"
+    startCommand: "npm start"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
