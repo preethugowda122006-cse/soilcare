@@ -64,7 +64,7 @@ a {
   top: 0;
   z-index: 20;
   background: #ffffff;
-  border-top: 4px solid var(--soil);
+  border-top: 4px solid #b91c1c;
   border-bottom: 1px solid var(--border);
   box-shadow: 0 4px 14px rgba(69, 26, 3, 0.06);
 }
@@ -103,7 +103,11 @@ a {
   white-space: nowrap;
 }
 
-.nav-links a:hover,
+.nav-links a:hover {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 .nav-links a.active {
   background: var(--soil);
   color: #ffffff;
@@ -176,8 +180,8 @@ a {
 }
 
 .btn-primary:hover {
-  background: #5c280a;
-  box-shadow: 0 8px 18px rgba(92, 40, 10, 0.28);
+  background: #991b1b;
+  box-shadow: 0 8px 18px rgba(185, 28, 28, 0.28);
   transform: translateY(-1px);
 }
 
@@ -202,13 +206,13 @@ a {
 }
 
 .btn-accent {
-  background: #15803d;
+  background: #b91c1c;
   color: #fff;
-  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.22);
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.24);
 }
 
 .btn-accent:hover {
-  background: #166534;
+  background: #991b1b;
 }
 
 .btn-sm {
@@ -239,7 +243,7 @@ a {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #ffffff;
-  background: #78350f;
+  background: #b91c1c;
   padding: 6px 14px;
   border-radius: 999px;
   margin-bottom: 14px;
@@ -288,6 +292,7 @@ a {
 .hero-card {
   background: #ffffff;
   border: 2px solid #78350f;
+  border-top: 5px solid #b91c1c;
   border-radius: 18px;
   padding: 26px;
   box-shadow: 0 14px 32px rgba(69, 26, 3, 0.12);
@@ -365,19 +370,19 @@ a {
 }
 
 .card-hover:hover {
-  border-color: #d97706;
+  border-color: #dc2626;
   transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(180, 83, 9, 0.20);
+  box-shadow: 0 14px 28px rgba(185, 28, 28, 0.16);
 }
 
 #services .grid-3 .card:nth-child(1) {
   border-top: 4px solid #78350f;
 }
 #services .grid-3 .card:nth-child(2) {
-  border-top: 4px solid #10b981;
+  border-top: 4px solid #15803d;
 }
 #services .grid-3 .card:nth-child(3) {
-  border-top: 4px solid #d97706;
+  border-top: 4px solid #b91c1c;
 }
 
 .service-icon {
@@ -396,13 +401,13 @@ a {
   background: #15803d;
 }
 #services .grid-3 .card:nth-child(3) .service-icon {
-  background: #b45309;
+  background: #b91c1c;
 }
 
 #process .grid-4 .card:nth-child(1) .step-num { color: #78350f; }
-#process .grid-4 .card:nth-child(2) .step-num { color: #059669; }
-#process .grid-4 .card:nth-child(3) .step-num { color: #b45309; }
-#process .grid-4 .card:nth-child(4) .step-num { color: #0d9488; }
+#process .grid-4 .card:nth-child(2) .step-num { color: #15803d; }
+#process .grid-4 .card:nth-child(3) .step-num { color: #b91c1c; }
+#process .grid-4 .card:nth-child(4) .step-num { color: #b45309; }
 
 .step-num {
   font-size: 1.4rem;
@@ -974,19 +979,20 @@ th {
   gap: 8px;
   padding: 13px 22px;
   border-radius: 999px;
-  border: 2px solid #fde68a;
+  border: 2px solid #ef4444;
   background: #78350f;
   color: #fff;
   font-family: inherit;
   font-size: 0.94rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(69, 26, 3, 0.32);
-  transition: transform 0.16s ease, background-color 0.16s ease;
+  box-shadow: 0 10px 24px rgba(120, 53, 15, 0.30);
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .chatbot-fab:hover {
-  background: #5c280a;
+  background: #b91c1c;
+  box-shadow: 0 14px 28px rgba(185, 28, 28, 0.36);
   transform: translateY(-2px);
 }
 
@@ -1237,7 +1243,7 @@ th {
 .card-hover .click-ripple,
 .upvote-btn .click-ripple,
 .tab-btn .click-ripple {
-  background: rgba(27, 107, 58, 0.18);
+  background: rgba(185, 28, 28, 0.22);
 }
 
 .modal-backdrop:not(.hidden) {
